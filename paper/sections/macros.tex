@@ -1,0 +1,31 @@
+\usepackage{amsmath,amssymb,amsthm,bm}
+\usepackage{booktabs,array,xcolor,enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\B}{\mathcal{B}}
+\newcommand{\Q}{\mathcal{Q}}
+\newcommand{\cube}{\{0,1\}^d}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\amb}{\Delta}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\method}{ARBITER}
+
+% Draft markers. Both must be gone before submission.
+\newcommand{\tbd}{\textcolor{red}{--}}
+\newcommand{\pending}[1]{\textcolor{red}{[Pending: #1]}}

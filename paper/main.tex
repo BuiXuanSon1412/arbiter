@@ -1,0 +1,36 @@
+% Draft build: standard packages only, two-column layout close to ICML.
+% For submission, compile main_icml2027.tex with the official ICML 2027 style.
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[letterpaper,margin=0.8in,columnsep=0.25in]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage[round]{natbib}
+\input{sections/macros}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{3pt plus 1pt}
+
+\title{\bfseries Zero-Shot Multi-Objective Reinforcement Learning\\ under Compositional Joint-Risk Constraints}
+\author{Anonymous Authors}
+\date{}
+
+\begin{document}
+\twocolumn[
+  \begin{@twocolumnfalse}
+  \maketitle
+  \begin{abstract}
+  \input{sections/abstract}
+  \end{abstract}
+  \vspace{1.5em}
+  \end{@twocolumnfalse}
+]
+\input{sections/body}
+\bibliographystyle{plainnat}
+\bibliography{references}
+\clearpage
+\appendix
+\input{sections/appendix}
+\end{document}

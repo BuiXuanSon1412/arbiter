@@ -1,0 +1,40 @@
+% Submission build. Needs the official files (icml2027.sty, icml2027.bst and
+% the files shipped with them) in this folder. Download them from the ICML 2027
+% author instructions. The text is shared with main.tex.
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{icml2027}
+\input{sections/macros}
+
+\icmltitlerunning{Compositional Joint-Risk Constraints in Multi-Objective RL}
+
+\begin{document}
+\twocolumn[
+\icmltitle{Zero-Shot Multi-Objective Reinforcement Learning\\
+           under Compositional Joint-Risk Constraints}
+\begin{icmlauthorlist}
+\icmlauthor{Anonymous Author}{anon}
+\end{icmlauthorlist}
+\icmlaffiliation{anon}{Anonymous Institution}
+\icmlcorrespondingauthor{Anonymous Author}{anon@example.com}
+\icmlkeywords{multi-objective reinforcement learning, chance constraints, distributional reinforcement learning}
+\vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+
+\input{sections/body}
+\bibliography{references}
+\bibliographystyle{icml2027}
+\newpage
+\appendix
+\onecolumn
+\input{sections/appendix}
+\end{document}

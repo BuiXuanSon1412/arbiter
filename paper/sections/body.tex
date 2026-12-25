@@ -1,0 +1,297 @@
+\section{Introduction}
+\label{sec:intro}
+
+A controller that trades off several objectives is rarely judged on each one separately. An energy system may tolerate one missed target but not two in the same day. A robot may be allowed to run hot or to run late, but not both. Such requirements bound the probability of a \emph{compound} event, and they often change after training: a new contract, a new regulator or a new user brings a new rule.
+
+Current methods cover parts of this problem. Preference-conditioned multi-objective RL (MORL) adapts to new objective weights \citep{yang2019generalized,lu2023multiobjective}. Constraint-conditioned policies adapt to new cost limits \citep{yao2023constraint,moghimi2026utility}. Distributional MORL models dependence between returns \citep{cai2023distributional,yoo2026knothe}. None of these targets a change in the \emph{logical structure} that joins the events.
+
+Dependence is what makes the structure matter. Let policy $A$ return $(0,10)$ or $(10,0)$ with equal probability, and let policy $B$ return $(0,0)$ or $(10,10)$ with equal probability. Both have mean $(5,5)$ and identical marginals, yet the probability that both returns are at most $5$ is $0$ under $A$ and $1/2$ under $B$. Adding pairwise information helps only up to a point. If three failure bits are uniform over the even-parity configurations, or uniform over the odd-parity ones, all singles and pairs agree, but the probability of a triple failure is $0$ in one case and $1/4$ in the other.
+
+One response is to learn the full joint return law. This is sufficient but may be wasteful when only a limited class of queries will be asked. The opposite response, a few low-order statistics, may silently give a wrong answer. We ask:
+\begin{quote}
+\emph{Can an agent learn a small representation that answers unseen joint-risk queries, and know when it cannot?}
+\end{quote}
+
+\paragraph{Contributions.}
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+\item \textbf{Problem.} We formalize zero-shot compositional joint-risk constraints: chance constraints on monotone formulas over return events, with training and test formulas separated by logical structure (\cref{sec:problem}).
+\item \textbf{Representation and theory.} Interaction moments anchored at the remaining budget are exactly Bellman-closed and decode formulas through a closed-form expansion (\cref{sec:anchored}). We characterize when a basis identifies a formula, how large the ambiguity is when it does not, and how one confidence event certifies all monotone formulas simultaneously (\cref{sec:theory}).
+\item \textbf{Algorithm.} \method{} grows and prunes the basis where intervals on held-out formulas are wide, and uses the interval's upper end for policy optimization and for refusal (\cref{sec:method}).
+\item \textbf{Evaluation protocol.} We specify benchmarks that separate query shift from dependence shift, with baselines that receive the same specification (\cref{sec:experiments}). \pending{all experimental results.}
+\end{itemize}
+
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Multi-objective and multivariate distributional RL.} MORL commonly conditions a policy on a preference vector \citep{hayes2022practical,yang2019generalized,lu2023multiobjective}. Multivariate distributional RL models the joint law of a return vector \citep{freirich2019distributional,zhang2021distributional,wiltzer2024foundations}. DPMORL optimizes over return distributions instead of expectations \citep{cai2023distributional}. KR-IQN learns multivariate quantiles through the Knothe--Rosenblatt map and optimizes vector risk measures \citep{yoo2026knothe}. A joint model can answer our queries by sampling, so it is our main baseline. The distributional successor measure supports zero-shot risk-sensitive \emph{evaluation} of a fixed policy across reward functions \citep{wiltzer2024distributional}; we also need to act under the new constraint.
+
+\paragraph{Chance and utility constraints.} Constrained MDPs bound expected costs \citep{altman1999constrained}, and risk-constrained RL extends this to percentile criteria \citep{chow2018risk,chen2024probabilistic}. \citet{lu2026learning} track rounded remaining budgets and derive Bellman recursions for violation probabilities, with finite-sample certificates for a given set of constraints. Utility-constrained policies accept new constraint limits after training \citep{moghimi2026utility}, and \citet{yao2023constraint} condition on thresholds. We build on the same budget augmentation; our focus is the transfer across logical structure and the ambiguity caused by missing joint statistics. Safe MORL with zero violation during learning addresses expected costs in a different setting \citep{li2026safe}.
+
+\paragraph{Closed statistics and augmented states.} \citet{rowland2019statistics} characterize Bellman-closed statistics, and later work studies which statistics can be learned and propagated \citep{marthe2023beyond,cho2025bellman,bringas2026distributional}. Augmenting the state with accumulated reward goes back to risk-sensitive planning \citep{bauerle2011markov} and supports general expected utilities \citep{pires2025optimizing}. We use both ideas and do not claim either as new.
+
+\paragraph{Compositional specifications.} Policies conditioned on temporal-logic formulas generalize to unseen formulas over state propositions \citep{vaezipoor2021ltl2action,guo2025one}. Our atoms are thresholds on \emph{cumulative returns}, and the target is a bound on a joint probability, not satisfaction of a temporal task.
+
+\paragraph{Probability bounds from partial information.} Bounding the probability of a logical function by linear programming is classical \citep{hailperin1965best,prekopa1988boole}. The link between matching low-order moments and polynomial approximation is known in complexity theory \citep{bogdanov2016bounded}. We bring these tools to return-event constraints.
+
+\section{Problem Setting}
+\label{sec:problem}
+
+Consider a multi-objective MDP with states $s$, actions $a$, finite horizon $T$, reward vectors $r_t\in\R^d$ and discount $\gamma\in(0,1]$. The return is $Z=\sum_{t=0}^{T-1}\gamma^t r_t$. A preference $\omega$ lies in the simplex. Given thresholds $b\in\R^d$, objective $i$ \emph{fails} if $E_i=\{Z_i\le b_i\}$ occurs, and we write $e=(\1_{E_1},\dots,\1_{E_d})$.
+
+\begin{definition}[Joint-risk query]
+A query is $q=(F,b,\delta)$, where $F:\cube\to\{0,1\}$ is monotone with $F(0)=0$ (built from AND, OR and $k$-of-$n$), $b$ are thresholds and $\delta\in[0,1]$ is the tolerated probability.
+\end{definition}
+
+For given $\omega$ and queries $q_1,\dots,q_m$ the goal is
+\begin{equation}
+\max_\pi \; \E_\pi[\omega^\top Z]\quad\text{s.t.}\quad \P_\pi\big(F_j(e^{(j)})=1\big)\le\delta_j,\; j\le m.
+\label{eq:problem}
+\end{equation}
+Expectations are over the initial-state distribution. Events with objective-dependent scales or sums of objectives fit the same form after a linear map of the reward vector.
+
+\paragraph{Zero-shot protocol.} Training draws $F$ from a family $\Q_{\rm train}$ and testing from $\Q_{\rm test}$. The families contain no logically equivalent formulas, also up to a permutation of objectives, which we enforce by comparing canonical truth tables. At test time the query is given in full, no parameter is updated and no rollout is made for the query before deployment. The agent may refuse when it cannot certify a policy.
+
+\paragraph{Budget augmentation.} Let $b_0=b$ and $b_{t+1}=(b_t-r_t)/\gamma$, and let $Z^{(t)}=\sum_{k=t}^{T-1}\gamma^{k-t}r_k$ be the return to go. The augmented state is $x_t=(s_t,b_t,t,\omega,q)$.
+
+\begin{lemma}[Budget transport]
+\label{lem:transport}
+For all $t\le T$ and $i$, $\{Z_i\le b_i\}=\{Z^{(t)}_i\le b_{t,i}\}$. In particular $E_i=\{b_{T,i}\ge0\}$.
+\end{lemma}
+
+Thus each constraint in \cref{eq:problem} is an expected terminal cost $\E_\pi[F(\1\{b_T\ge0\})]$ in the augmented MDP. For a fixed finite set of queries and finite states, actions and reward support, \cref{eq:problem} is therefore a standard constrained MDP, and randomized policies that are Markov in $(s,b,t)$ suffice \citep{altman1999constrained}. The difficulty is not one known query. It is reuse across queries that were unknown during training.
+
+\section{Budget-Anchored Risk Bases}
+\label{sec:anchored}
+
+\subsection{Interaction moments}
+
+For $S\subseteq[d]$ define the interaction feature $\phi_S(e)=\prod_{i\in S}e_i$, with $\phi_\emptyset=1$, and its moment under a policy $\pi$,
+\begin{equation}
+m_S(x_t,a)=\P_\pi\big(Z^{(t)}_i\le b_{t,i}\;\;\forall i\in S \,\big|\, x_t,a\big).
+\end{equation}
+
+\begin{proposition}[Exact closure]
+\label{prop:closure}
+For every $S$ and $t<T$,
+\begin{equation}
+m_S(x_t,a_t)=\E_\pi\big[m_S(x_{t+1},a_{t+1})\,\big|\,x_t,a_t\big],
+\label{eq:closure}
+\end{equation}
+with terminal value $m_S(x_T)=\prod_{i\in S}\1\{b_{T,i}\ge0\}$. The recursion involves no other moment and no discount.
+\end{proposition}
+
+With the remaining budget in the state, any collection $\B$ of subsets is closed. The basis can therefore be chosen by what queries need, not by what Bellman updates need. The cost is a critic that takes $b_t$ as input, and an undiscounted recursion that is not a $\gamma$-contraction.
+
+\subsection{Decoding formulas}
+
+Every Boolean function has a unique multilinear expansion
+\begin{equation}
+F(e)=\sum_{S\subseteq[d]}\alpha_S(F)\,\phi_S(e),\quad
+\alpha_S(F)=\sum_{R\subseteq S}(-1)^{\abs{S}-\abs{R}}F(\1_R),
+\label{eq:mobius}
+\end{equation}
+so $\P(F)=\sum_S\alpha_S(F)\,m_S$. For example, two-of-three equals $\phi_{12}+\phi_{13}+\phi_{23}-2\phi_{123}$. The decoder is thus known in closed form; no network is needed to map a formula to coefficients. A basis is sufficient for $F$ when it contains $\supp\alpha(F)$.
+
+\subsection{Unanchored variant}
+\label{sec:unanchored}
+
+If the critic should not depend on the query's budget, one can use fixed features $f=(f_1,\dots,f_K)$ of the return to go, such as smoothed threshold indicators and their products, and learn a matrix $A(r)$ with
+\begin{equation}
+f(r+\gamma z)\approx A(r)\,f(z).
+\label{eq:approxclosure}
+\end{equation}
+Targets are then $A(r)\,m(x',a')$ with $m(x_T)=f(0)$. This variant shares one critic across thresholds but incurs closure error, bounded in \cref{thm:error}. We study it as an alternative and an ablation. The policy still receives the budget.
+
+\section{What a Basis Can Certify}
+\label{sec:theory}
+
+Proofs are in \cref{app:proofs}. Throughout, $\B$ is a family of subsets containing $\emptyset$, and $\phi_\B=(\phi_S)_{S\in\B}$.
+
+\subsection{Identifiability and ambiguity}
+
+Let $\amb(F;\B)$ be the largest gap $\P(F)-\P'(F)$ between two laws on $\cube$ with equal moments on $\B$.
+
+\begin{theorem}[Ambiguity equals approximation error]
+\label{thm:ambiguity}
+For any $F$,
+\begin{equation}
+\amb(F;\B)=2\min_{c\in\R^{\B}}\;\max_{e\in\cube}\Big|F(e)-\sum_{S\in\B}c_S\phi_S(e)\Big|.
+\end{equation}
+Hence $F$ is identified by the moments in $\B$ for all laws if and only if $\supp\alpha(F)\subseteq\B$. Every pair of laws on $\cube$ is realized by two actions of a one-step multi-objective MDP.
+\end{theorem}
+
+The result gives a computable, data-free test of whether a basis suffices, and shows that no decoder can do better from the same moments in the worst case. It is the return-event version of a known duality between moment matching and approximation \citep{bogdanov2016bounded}.
+
+\begin{corollary}[Low order is not enough in general]
+\label{cor:degree}
+Let $\B_r=\{S:\abs{S}\le r\}$. Making the ambiguity of the $d$-way AND or OR smaller than a fixed constant requires $r=\Omega(\sqrt d)$, and for $k$-of-$d$ it requires $r=\Omega(\sqrt{d\min\{k,d-k+1\}})$.
+\end{corollary}
+
+This follows from known approximate-degree bounds \citep{nisan1994degree,paturi1992degree}. \cref{tab:ambiguity} gives exact values. Even $1351$ moments of order at most three leave an ambiguity of $0.65$ for the $20$-way AND, while the single moment $m_{[20]}$ identifies it. Selecting interactions matters more than raising the order uniformly.
+
+\begin{table}[t]
+\centering
+\caption{Exact worst-case ambiguity $\amb(F;\B_r)$, computed by linear programming from \cref{thm:ambiguity}. MAJ is $(\lfloor d/2\rfloor+1)$-of-$d$. OR has the same values as AND. These are properties of the formulas, not experimental results.}
+\label{tab:ambiguity}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+$F$ & $d$ & $r=1$ & $r=2$ & $r=3$ & $r=4$\\
+\midrule
+AND & 3  & 0.667 & 0.250 & 0 & --\\
+AND & 5  & 0.800 & 0.444 & 0.200 & 0.063\\
+AND & 10 & 0.900 & 0.667 & 0.429 & 0.242\\
+AND & 20 & 0.950 & 0.818 & 0.648 & 0.478\\
+\midrule
+MAJ & 3  & 0.500 & 0.500 & 0 & --\\
+MAJ & 5  & 0.667 & 0.667 & 0.375 & 0.375\\
+MAJ & 10 & 0.833 & 0.815 & 0.633 & 0.592\\
+MAJ & 20 & 0.909 & 0.904 & 0.784 & 0.773\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Conservative intervals}
+
+Given estimates $\hat m_S$ with radii $\eta_S$ ($\eta_\emptyset=0$), let
+\begin{equation}
+\begin{split}
+U(F)=\max_{p\ge0,\,\1^\top p=1}\;&\sum_{e}p_eF(e)\\
+\text{s.t.}\;\;&\Big|\sum_e p_e\phi_S(e)-\hat m_S\Big|\le\eta_S\;\;\forall S\in\B,
+\end{split}
+\label{eq:lp}
+\end{equation}
+and let $L(F)$ be the corresponding minimum. No independence is assumed.
+
+\begin{proposition}[Validity and width]
+\label{prop:width}
+If $\abs{\hat m_S-m_S}\le\eta_S$ for all $S\in\B$, then $L(F)\le\P(F)\le U(F)$ for \emph{every} $F$, and
+\begin{equation}
+U(F)-L(F)\le 2\min_c\Big\{\Big\lVert F-\sum_{S\in\B}c_S\phi_S\Big\rVert_\infty+\sum_{S\in\B}\eta_S\abs{c_S}\Big\}.
+\end{equation}
+If $\supp\alpha(F)\subseteq\B$, the width is at most $2\sum_{S}\eta_S\abs{\alpha_S(F)}$.
+\end{proposition}
+
+The bound separates structural ambiguity from statistical error amplified by the coefficients. The second part can be large: the $d$-way OR has $\sum_S\abs{\alpha_S}=2^d-1$. The linear program has $2^d$ variables. In general, deciding whether given event probabilities are consistent is NP-hard \citep{georgakopoulos1988probabilistic}. For large $d$ we keep only the objectives in $F$ and drop constraints on others, which can only raise $U$ and lower $L$.
+
+\subsection{Certified zero-shot selection}
+
+Let $\Pi_M=\{\pi_1,\dots,\pi_M\}$ be policies frozen after training, each run with its own training specification. For policy $j$ collect $N$ fresh episodes and record $Z$. Let $G$ be a finite threshold grid for each coordinate and $r$ the largest order allowed. For a new $b$, let $\lceil b\rceil_G$ round each coordinate up to the grid; if $b_i>\max G$, set $e_i\equiv1$.
+
+\begin{theorem}[One event certifies all monotone queries]
+\label{thm:cert}
+Let $\Gamma=\sum_{k=1}^{r}\binom dk\abs{G}^k$ and
+\begin{equation}
+\eta=\sqrt{\frac{\log(2M\Gamma/\zeta)}{2N}} .
+\end{equation}
+With probability at least $1-\zeta$ over the evaluation episodes, simultaneously for all policies $j$, all monotone $F$, all $b\in\R^d$, all $\delta$ and all bases $\B\subseteq\B_r$,
+\begin{equation}
+U_j(F,\lceil b\rceil_G)\le\delta\;\;\Longrightarrow\;\;\P_{\pi_j}\big(F(e)=1\big)\le\delta .
+\end{equation}
+The claim holds if $F$, $b$, $\delta$, $\B$ and $j$ are chosen after seeing the episodes. It also holds for the policy that draws $j\sim w$ once per episode whenever $\sum_jw_jU_j\le\delta$.
+\end{theorem}
+
+Deployment with a new query is then a small linear program over $w$, with refusal when it is infeasible. For $d=5$, $r=3$, $\abs G=5$, $M=32$ and $\zeta=0.05$ the radius is $0.027$ at $N=10^4$ and $0.0085$ at $N=10^5$, so rare-event limits need many episodes or a sharper binomial bound.
+
+\begin{corollary}[When refusal is not needed]
+\label{cor:refuse}
+On the same event, if $\supp\alpha(F)\subseteq\B$ and $\P_{\pi_j}(F(e)=1)\le\delta-2\eta\sum_{S\ne\emptyset}\abs{\alpha_S(F)}$ for grid thresholds $b$, then policy $j$ is certified.
+\end{corollary}
+
+\paragraph{Scope.} \cref{thm:cert} concerns fixed policies and the evaluation distribution. It does not certify a policy network that is conditioned on an unseen $F$, because such a policy generates new moments that were never measured. It also makes no claim under a change of environment.
+
+\subsection{Error propagation with learned critics}
+
+\begin{theorem}[Approximate closure]
+\label{thm:error}
+Fix a policy. Suppose \cref{eq:approxclosure} holds at step $t$ with sup-norm error $\varepsilon_t$ over reachable returns, $\norm{A(r)}_{\infty\to\infty}\le L_t$, and the learned critic satisfies its Bellman equation up to $\xi_t$ in sup norm. Let $D_t=\sup_{x,a}\norm{\hat m_t-m_t}_\infty$. Then $D_t\le\varepsilon_t+\xi_t+L_tD_{t+1}$ with $D_T=0$, so
+\begin{equation}
+D_0\le\sum_{t=0}^{T-1}\Big(\prod_{k<t}L_k\Big)(\varepsilon_t+\xi_t).
+\end{equation}
+For anchored moments $\varepsilon_t=0$ and $L_t=1$, hence $D_0\le\sum_t\xi_t$.
+\end{theorem}
+
+Closure removes one source of error but not the accumulation of fitting errors over the horizon. We therefore treat critic-based values as training signals, not certificates.
+
+\section{Adaptive Risk Basis with Intervals}
+\label{sec:method}
+
+\cref{fig:alg} summarizes the method.
+
+\begin{figure}[t]
+\hrule\vspace{3pt}
+\textbf{Algorithm 1.} \method{} (anchored variant)\vspace{2pt}\hrule\vspace{3pt}
+\small
+\begin{enumerate}[leftmargin=1.4em,itemsep=0pt,topsep=0pt]
+\item Initialize $\B=\{\emptyset\}\cup\{\{i\}\}_i$, moment critic $\hat m_\theta$, utility critic $\hat Q_\psi$, actor $\pi_\varphi$, multipliers $\lambda$.
+\item \textbf{for} each iteration \textbf{do}
+\item \quad Sample $\omega$ and queries from $\Q_{\rm train}$; roll out $\pi_\varphi$ on augmented states; store $(s,a,r,s',t)$ and episodes.
+\item \quad Sample transitions; relabel $(b,\omega,q)$; set $b'=(b-r)/\gamma$.
+\item \quad Fit $\hat m_\theta$ to $\hat m_{\bar\theta}(x',a')$, $a'\sim\pi_\varphi(\cdot|x')$, for all $S\in\B$; fit $\hat Q_\psi$.
+\item \quad Compute $U(F)$ and its dual weights $y_S$ from \cref{eq:lp}; update $\pi_\varphi$ with \cref{eq:actor}.
+\item \quad Update $\lambda$ from initial-state risk estimates.
+\item \quad \textbf{every} $H$ iterations: expand or prune $\B$ on validation formulas.
+\item Freeze parameters and build $\Pi_M$; run $N$ fresh episodes per policy; store moments and radii.
+\end{enumerate}
+\vspace{3pt}\hrule
+\caption{Training and certification. The unseen test query enters only after step 9.}
+\label{fig:alg}
+\end{figure}
+
+\paragraph{Moment critic.} The critic outputs one probability per $S\in\B$. We minimize the binary cross-entropy against the soft target in \cref{eq:closure}, which is minimized at the conditional mean. Transitions do not depend on the budget, so $b$, $\omega$ and $q$ can be relabeled off-policy; a similar relabeling is used for scalar stocks by \citet{pires2025optimizing}. For long horizons the rescaled budget grows like $\gamma^{-t}$, so networks receive $\gamma^tb_t$ and $t$.
+
+\paragraph{Specification encoder.} Formulas are encoded as trees with permutation-invariant aggregation at AND, OR and $k$-of-$n$ nodes. Leaves carry the objective index and remaining budget. The encoder conditions the actor and critics. Risk decoding uses \cref{eq:mobius,eq:lp} and does not depend on it.
+
+\paragraph{Actor and multipliers.} As a function of the estimates $\hat m$, $U$ is the value of a linear program, so its gradient is given by the dual variables $y_S$ of the moment constraints wherever it is differentiable. The actor minimizes
+\begin{equation}
+-\E\big[\omega^\top\hat Q_\psi(x,a)\big]+\sum_j\lambda_j\,\E\Big[\sum_{S\in\B}y^{(j)}_S\,\hat m_{\theta,S}(x,a)\Big],
+\label{eq:actor}
+\end{equation}
+with $y^{(j)}$ held fixed, plus an entropy term. When $\supp\alpha(F_j)\subseteq\B$ and the radii are zero, $U$ is linear in the moments and $y^{(j)}$ can be taken as $\alpha(F_j)$. Multipliers follow $\lambda_j\leftarrow[\lambda_j+\kappa(\widehat U_0(q_j)-\delta_j)]_+$ with $\widehat U_0$ computed at initial states. Primal--dual updates are an optimization device and guarantee no feasibility by themselves.
+
+\paragraph{Basis expansion and pruning.} Let $w_\B(F)$ be the average width $U(F)-L(F)$ over calibration states. We select $\B$ to reduce
+\begin{equation}
+J(\B)=\max_{F\in\Q_{\rm val}}w_\B(F)+\lambda_c\,\varepsilon_{\rm closure}(\B)+\beta\abs{\B},
+\label{eq:criterion}
+\end{equation}
+where $\varepsilon_{\rm closure}=0$ for anchored moments. Candidates are the sets in $\supp\alpha(F)\setminus\B$ for the widest formulas. For each candidate we compare its probability under the two laws that attain $U$ and $L$. A large disagreement means that knowing $m_S$ is likely to shrink the interval, so we add the candidates with the largest disagreement. New critic outputs are fitted on replayed episodes before use. We prune a set if removing it raises the largest width by less than a tolerance. Test formulas are never used here.
+
+\paragraph{Two deployment modes.} In \emph{certified} mode the agent solves the program of \cref{thm:cert} over $\Pi_M$ and refuses if it is infeasible. In \emph{direct} mode the actor is conditioned on the unseen formula and the critic's $U$ serves as an uncertified feasibility estimate. We report the modes separately.
+
+\section{Experiments}
+\label{sec:experiments}
+
+\pending{All numbers in this section. The protocol below is fixed before any test-set run.}
+
+\paragraph{Questions.} (Q1) Do intervals cover the true risk, and are they tight enough to avoid refusing most feasible queries? (Q2) Does training on low-order formulas transfer to unseen higher-order structure? (Q3) Does an adaptive basis match a full joint model at lower memory and latency? (Q4) Which components matter?
+
+\paragraph{Environments.} \textbf{Parity and correlated MO-MDPs} hold marginals fixed and vary dependence; risks and optimal policies are exact by enumeration. \textbf{Stochastic Deep Sea Treasure} tests budget-aware acting. \textbf{MO-Hopper, MO-HalfCheetah and MO-Ant} from MO-Gymnasium \citep{felten2023toolkit} are modified with stochastic disturbances and per-objective thresholds. \textbf{Multi-resource allocation} scales $d$ from $5$ to $20$.
+
+\paragraph{Query splits.} Training uses single and pairwise events and a few shallow formulas. Validation uses different formulas and sets hyperparameters and basis size. Testing uses higher-order formulas, unseen topologies, new thresholds and several simultaneous constraints. A separate test changes the dependence structure of the environment with the queries fixed; we never pool the two shifts.
+
+\paragraph{Baselines.} (i) KR-IQN \citep{yoo2026knothe} with Monte Carlo event estimates; (ii) a joint return critic trained with an MMD loss and a query-conditioned actor; (iii) marginal IQN \citep{dabney2018implicit} under independence and under Fr\'echet bounds; (iv) CAPQL \citep{lu2023multiobjective} with a primal--dual constraint; (v) a direct query critic that predicts $\P(F)$ from the formula encoding; (vi) a return bank that stores raw returns of $\Pi_M$ and evaluates new formulas empirically; (vii) fixed bases $\B_r$. An oracle retrained for each query serves as reference. All methods receive the same specification, environment steps and tuning budget.
+
+Baselines (v) and (vi) are the most demanding. By \cref{lem:transport}, (v) is an ordinary value function and lacks only a guarantee on unseen formulas. With a fixed initial distribution and a finite library, (vi) answers any formula without a basis, so moments must earn their place through state-dependent acting, memory and initial-state conditioning.
+
+\paragraph{Metrics.} Expected utility, feasible hypervolume, true failure probability, excess risk $\max(0,p-\delta)$, satisfaction rate, refusal rate split by true feasibility, interval coverage and width, basis size, memory and latency. We use at least five seeds and report uncertainty across seeds. True risks come from independent evaluation episodes with exact binomial intervals.
+
+\input{tables/tab_synthetic}
+\input{tables/tab_main}
+
+\paragraph{Results.} \pending{Q1--Q4 text, written only from the generated tables.}
+
+\section{Limitations}
+\label{sec:limits}
+
+Certificates hold for a frozen library and the evaluation distribution, not for a conditioned network on new formulas. The library may contain no feasible policy even when one exists, so refusal does not prove infeasibility. The budget-augmented critic faces a larger input space, and the undiscounted recursion can accumulate error over long horizons. Worst-case ambiguity can be severe for high-order formulas, and compression is possible only when the query class or the environment has suitable structure. Finally, the guarantee does not extend to changes in dynamics.
+
+\section{Conclusion}
+
+Unseen joint-risk queries expose a gap between what was learned and what is being asked. Budget-anchored interaction moments make that gap explicit: they propagate exactly, decode formulas in closed form, and yield an interval when the formula is not identified. \pending{empirical conclusion.}
+
+\section*{Impact Statement}
+The work aims to make safety requirements on several objectives explicit and to let an agent refuse when it lacks evidence. A certificate could be misread as a general guarantee of safety. It covers only the stated events, policies and evaluation distribution, and should not replace domain-specific validation.
+
+\section*{AI Disclosure Statement}
+\pending{authors to review and complete.} A generative AI assistant was used to draft this manuscript from the authors' research proposal, to derive and check the stated results, to search the literature and to write the implementation specification. \pending{state the use of AI for code and analysis, and confirm that the authors verified all content.}

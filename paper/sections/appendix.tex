@@ -1,0 +1,61 @@
+\section{Proofs}
+\label{app:proofs}
+
+\paragraph{Proof of \cref{lem:transport}.}
+The claim holds at $t=0$. Since $Z^{(t)}=r_t+\gamma Z^{(t+1)}$ and $\gamma>0$, $Z^{(t)}_i\le b_{t,i}$ if and only if $Z^{(t+1)}_i\le(b_{t,i}-r_{t,i})/\gamma=b_{t+1,i}$. Induction gives the first claim. At $t=T$, $Z^{(T)}=0$. \qed
+
+\paragraph{Proof of \cref{prop:closure}.}
+By \cref{lem:transport}, $\prod_{i\in S}\1\{Z^{(t)}_i\le b_{t,i}\}=\prod_{i\in S}\1\{Z^{(t+1)}_i\le b_{t+1,i}\}$ on every trajectory. Take conditional expectations given $(x_t,a_t)$ and apply the tower property. The conditional expectation given $(x_{t+1},a_{t+1})$ is $m_S(x_{t+1},a_{t+1})$ because the augmented process is Markov under $\pi$. \qed
+
+\paragraph{Proof of \cref{thm:ambiguity}.}
+Let $V=\operatorname{span}\{\phi_S:S\in\B\}$ and $\rho=\min_{g\in V}\norm{F-g}_\infty$.
+
+\emph{Upper bound.} If $P,P'$ agree on $V$, then for any $g\in V$, $P(F)-P'(F)=\sum_e(P_e-P'_e)(F(e)-g(e))\le\norm{P-P'}_1\norm{F-g}_\infty\le2\norm{F-g}_\infty$.
+
+\emph{Attainment.} By duality of best uniform approximation, $\rho=\max\{\sum_e\mu_eF(e):\norm\mu_1\le1,\ \mu\perp V\}$. Let $\mu$ attain the maximum. As $\phi_\emptyset=1\in V$, the entries of $\mu$ sum to zero, so its positive and negative parts have equal mass $\norm\mu_1/2$. Choose any nonnegative vector $\nu$ on $\cube$ with total mass $1-\norm\mu_1$. Then $P=2\mu^++\nu$ and $P'=2\mu^-+\nu$ are probability laws with $P-P'=2\mu\perp V$ and $P(F)-P'(F)=2\rho$.
+
+\emph{Identification.} The $2^d$ monomials $\phi_S$ form a basis of the functions on $\cube$, so $F\in V$ if and only if $\supp\alpha(F)\subseteq\B$; and $\rho=0$ if and only if $F\in V$.
+
+\emph{Realization.} Given $P,P'$, take a one-step MDP with two actions. Action one draws $e\sim P$ and action two draws $e\sim P'$; the reward is $r=1-e$ and $b_i=1/2$. Then $\{Z_i\le b_i\}=\{e_i=1\}$. \qed
+
+\paragraph{Proof of \cref{cor:degree}.}
+Functions in the span of $\B_r$ are the real polynomials of degree at most $r$ on $\cube$. By \cref{thm:ambiguity}, ambiguity below $2\rho_0$ means that $F$ has uniform error below $\rho_0$ at degree $r$. For $\rho_0=1/3$, OR needs degree $\Omega(\sqrt d)$ \citep{nisan1994degree}, and AND follows by $e\mapsto1-e$. For a symmetric function whose value changes between Hamming weights $k-1$ and $k$ only, \citet{paturi1992degree} gives degree $\Theta(\sqrt{d(d-\abs{2k-d-1})})$, and $d-\abs{2k-d-1}=2\min\{k,d-k+1\}-1$. \qed
+
+\paragraph{Proof of \cref{prop:width}.}
+On the stated event the true law of $e$ is feasible for \cref{eq:lp}, which gives validity for every $F$. Let $p,p'$ attain $U$ and $L$. Then $\abs{\sum_e(p_e-p'_e)\phi_S(e)}\le2\eta_S$. For any $c$, with $g=\sum_Sc_S\phi_S$,
+\begin{align*}
+U-L&=\sum_e(p_e-p'_e)(F-g)(e)+\sum_Sc_S\sum_e(p_e-p'_e)\phi_S(e)\\
+&\le2\norm{F-g}_\infty+2\sum_S\eta_S\abs{c_S}.
+\end{align*}
+Take $c=\alpha(F)$ for the last claim. \qed
+
+\paragraph{Proof of \cref{thm:cert}.}
+For fixed $j$, nonempty $S$ with $\abs S\le r$, and grid thresholds $(g_i)_{i\in S}$, the empirical frequency of $\{Z_i\le g_i\,\forall i\in S\}$ is a mean of $N$ i.i.d.\ Bernoulli variables. Hoeffding's inequality and a union bound over at most $M\Gamma$ events give $\abs{\hat m-m}\le\eta$ for all of them with probability at least $1-\zeta$. Work on this event.
+
+Let $\bar b=\lceil b\rceil_G$ and let $\bar e$ be the event vector at $\bar b$, with $\bar e_i=1$ for coordinates above the grid. Then $e\le\bar e$ coordinatewise, so $F(e)\le F(\bar e)$ by monotonicity. Coordinates fixed to one either remove factors from $\phi_S$ or leave it unchanged, so all moments used are still among those controlled. \cref{prop:width} gives $\P_{\pi_j}(F(e)=1)\le\P_{\pi_j}(F(\bar e)=1)\le U_j(F,\bar b)$. The event does not depend on $F,b,\delta,\B$ or $j$, so these can be chosen from the data. For a mixture, $\P_w(F(e)=1)=\sum_jw_j\P_{\pi_j}(F(e)=1)\le\sum_jw_jU_j$. \qed
+
+\paragraph{Proof of \cref{cor:refuse}.}
+By \cref{prop:width}, $U_j\le\P_{\pi_j}(F)+(U_j-L_j)\le\P_{\pi_j}(F)+2\eta\sum_{S\ne\emptyset}\abs{\alpha_S(F)}\le\delta$. \qed
+
+\paragraph{Proof of \cref{thm:error}.}
+Write $m_t(x,a)=\E[f(r_t+\gamma Z^{(t+1)})\,|\,x,a]$. Its distance to $\E[A(r_t)f(Z^{(t+1)})\,|\,x,a]=\E[A(r_t)m_{t+1}(x',a')\,|\,x,a]$ is at most $\varepsilon_t$. The critic satisfies $\norm{\hat m_t(x,a)-\E[A(r_t)\hat m_{t+1}(x',a')\,|\,x,a]}_\infty\le\xi_t$. The triangle inequality and the bound on $A$ give the recursion. The terminal value $f(0)$ is known, so $D_T=0$, and unrolling gives the sum. \qed
+
+\section{Worked Example with Exact Answers}
+\label{app:example}
+
+A one-step problem has three failure events and a gain. Action \emph{even} draws $e$ uniformly from the even-parity configurations and earns $0.5$. Action \emph{odd} draws from the odd-parity ones and earns $1$. Action \emph{safe} never fails and earns $0$. The query is $F=e_1\wedge e_2\wedge e_3$ with limit $\delta$.
+
+The true risks are $0$, $1/4$ and $0$. With moments of order at most two, \emph{even} and \emph{odd} have the same moments and $U=1/4$ for both. At $\delta=0.1$ the best certified mixture then has value $0.4$, and the best certified single action has value $0$. Adding the triple moment raises these to $0.7$ and $0.5$, which are the true optima. The gap is caused by information, not by optimization, and we use the example as a regression test.
+
+\section{Experimental Protocol}
+\label{app:protocol}
+
+\paragraph{Formula splits.} Each formula is reduced to its truth table and then to the minimum over permutations of its objectives; two formulas with equal canonical tables are the same structure. Splits are made on canonical structures and stored with hashes before training. Thresholds are set from quantiles of a reference policy's returns, fixed on separate episodes, so that feasible, marginal and infeasible queries are all present.
+
+\paragraph{Evaluation.} Training, basis selection, certification and testing use disjoint random seeds. True failure probabilities are estimated with enough episodes that the exact binomial interval is narrow relative to $\delta$; at $\delta=0.01$ this requires at least $10^4$ episodes per policy and query. We report confidence intervals across training seeds.
+
+\paragraph{Ablations.} \cref{tab:ablation} lists the variants. Bases are compared at equal size and at equal compute.
+
+\input{tables/tab_ablation}
+
+\paragraph{Hyperparameters and compute.} \pending{final values, hardware and total compute, exported from the run logs.}
