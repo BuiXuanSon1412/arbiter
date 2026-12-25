@@ -25,4 +25,4 @@ extend-exclude = ["paper", "results"]
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["arbiter", "conftest"]
+known-first-party = ["arbiter", "conftest", "test_dynamics"]

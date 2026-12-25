@@ -8,6 +8,10 @@ import numpy as np
 
 Subset = frozenset[int]
 
+# Returns are floating-point sums, so a mathematical tie Z_i = b_i may be off by rounding.
+# Near-ties count as failures, which can only overstate risk.
+TIE_TOL = 1e-9
+
 
 def normalize_basis(basis: Iterable[Iterable[int]], d: int) -> list[Subset]:
     """Deduplicated basis, ordered by size. It must contain the empty set."""

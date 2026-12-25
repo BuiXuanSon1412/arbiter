@@ -90,6 +90,15 @@ class KofN(Formula):
         return tuple(i for a in self.args for i in a.leaves())
 
 
+@dataclass(frozen=True)
+class Query:
+    """Require P(F(e) = 1) <= delta, where e_i = 1{Z_i <= b_i}."""
+
+    F: Formula
+    b: tuple[float, ...]
+    delta: float
+
+
 class And(KofN):
     """Conjunction."""
 
