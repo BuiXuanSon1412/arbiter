@@ -1,0 +1,16 @@
+# Direct dependencies. Regenerate requirements.lock with:
+#   uv pip compile requirements.in -o requirements.lock --python-version 3.11 \
+#       --torch-backend cpu --emit-index-url --generate-hashes
+--extra-index-url https://download.pytorch.org/whl/cpu
+numpy
+scipy
+torch
+gymnasium
+mo-gymnasium[mujoco]
+hydra-core
+pyyaml
+pandas
+pyarrow
+pytest
+ruff
+setuptools

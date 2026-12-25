@@ -1,0 +1,32 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.lock
+      - run: pip install --no-deps --no-build-isolation -e .
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest -v
+
+  paper:
+    runs-on: ubuntu-latest
+    env:
+      TECTONIC_SHA256: 8533d07f9ccbd7a65824b9e0459041bca34af1eb33daba48f59215593753a3b7
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Tectonic 0.17.0
+        run: |
+          curl -sSfL -o tectonic.tar.gz https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%400.17.0/tectonic-0.17.0-x86_64-unknown-linux-musl.tar.gz
+          echo "$TECTONIC_SHA256  tectonic.tar.gz" | sha256sum -c
+          tar -xzf tectonic.tar.gz
+      - name: Build the paper
+        run: mkdir -p build && ./tectonic paper/main.tex --outdir build

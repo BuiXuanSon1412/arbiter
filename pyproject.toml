@@ -1,0 +1,28 @@
+[project]
+name = "arbiter"
+version = "0.1.0"
+description = "Adaptive Risk Basis with Intervals"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["arbiter*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["paper", "results"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["arbiter", "conftest"]
