@@ -1,0 +1,7094 @@
+[
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "atom": 0
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "atom": 0
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "atom": 0
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "atom": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "atom": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "atom": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "atom": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "atom": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "atom": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 1
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 1
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 1
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "args": [
+                {
+                  "atom": 1
+                },
+                {
+                  "atom": 2
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "args": [
+                {
+                  "atom": 1
+                },
+                {
+                  "atom": 2
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "args": [
+                {
+                  "atom": 1
+                },
+                {
+                  "atom": 2
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 2
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 2
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 2
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 1
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 1
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "parity",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 1
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "atom": 0
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "atom": 0
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "atom": 0
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "atom": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "atom": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "atom": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "atom": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "atom": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "atom": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 1
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 1
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 1
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "args": [
+                {
+                  "atom": 1
+                },
+                {
+                  "atom": 2
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "args": [
+                {
+                  "atom": 1
+                },
+                {
+                  "atom": 2
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "args": [
+                {
+                  "atom": 1
+                },
+                {
+                  "atom": 2
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          2.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 2
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 2
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          2.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 2
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 1
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 1
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 3,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 1
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "atom": 0
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "atom": 0
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "atom": 0
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "atom": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "atom": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "atom": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "atom": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "atom": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "atom": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "atom": 3
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "atom": 3
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "atom": 3
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "atom": 4
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "atom": 4
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "atom": 4
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          2.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 3
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 3
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 3
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 4
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 4
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 4
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "atom": 3
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "atom": 3
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "atom": 3
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "atom": 4
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "atom": 4
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "atom": 4
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "atom": 3
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "atom": 3
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "atom": 3
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "atom": 4
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "atom": 4
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "atom": 4
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 3
+            },
+            {
+              "atom": 4
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 3
+            },
+            {
+              "atom": 4
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 3
+            },
+            {
+              "atom": 4
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 1
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          2.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 1
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 1
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 3
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 3
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 3
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 4
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 4
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "atom": 4
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "atom": 2
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "atom": 3
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "atom": 3
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "atom": 3
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "atom": 4
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "atom": 4
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "atom": 4
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          2.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "atom": 3
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "atom": 3
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          2.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "atom": 3
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "atom": 4
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "atom": 4
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "atom": 4
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 3
+            },
+            {
+              "atom": 4
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 3
+            },
+            {
+              "atom": 4
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 3
+            },
+            {
+              "atom": 4
+            }
+          ],
+          "k": 1
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "args": [
+                {
+                  "atom": 1
+                },
+                {
+                  "atom": 2
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "args": [
+                {
+                  "atom": 1
+                },
+                {
+                  "atom": 2
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "args": [
+                {
+                  "atom": 1
+                },
+                {
+                  "atom": 2
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "args": [
+                {
+                  "atom": 1
+                },
+                {
+                  "atom": 3
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "args": [
+                {
+                  "atom": 1
+                },
+                {
+                  "atom": 3
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "args": [
+                {
+                  "atom": 1
+                },
+                {
+                  "atom": 3
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "args": [
+                {
+                  "atom": 1
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "args": [
+                {
+                  "atom": 1
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "args": [
+                {
+                  "atom": 1
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "args": [
+                {
+                  "atom": 2
+                },
+                {
+                  "atom": 3
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "args": [
+                {
+                  "atom": 2
+                },
+                {
+                  "atom": 3
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "args": [
+                {
+                  "atom": 2
+                },
+                {
+                  "atom": 3
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "args": [
+                {
+                  "atom": 2
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "args": [
+                {
+                  "atom": 2
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "args": [
+                {
+                  "atom": 2
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "args": [
+                {
+                  "atom": 3
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "args": [
+                {
+                  "atom": 3
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 0
+            },
+            {
+              "args": [
+                {
+                  "atom": 3
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          2.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 2
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          2.5,
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 2
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 2
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 3
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 3
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 3
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          2.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          2.5,
+          0.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "args": [
+                {
+                  "atom": 2
+                },
+                {
+                  "atom": 3
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "args": [
+                {
+                  "atom": 2
+                },
+                {
+                  "atom": 3
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "args": [
+                {
+                  "atom": 2
+                },
+                {
+                  "atom": 3
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "args": [
+                {
+                  "atom": 2
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "args": [
+                {
+                  "atom": 2
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "args": [
+                {
+                  "atom": 2
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "args": [
+                {
+                  "atom": 3
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "args": [
+                {
+                  "atom": 3
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 1
+            },
+            {
+              "args": [
+                {
+                  "atom": 3
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 1
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 1
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 1
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 3
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 3
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 3
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          2.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "args": [
+                {
+                  "atom": 1
+                },
+                {
+                  "atom": 3
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "args": [
+                {
+                  "atom": 1
+                },
+                {
+                  "atom": 3
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "args": [
+                {
+                  "atom": 1
+                },
+                {
+                  "atom": 3
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "args": [
+                {
+                  "atom": 1
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "args": [
+                {
+                  "atom": 1
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "args": [
+                {
+                  "atom": 1
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "args": [
+                {
+                  "atom": 3
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          2.5,
+          2.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "args": [
+                {
+                  "atom": 3
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 2
+            },
+            {
+              "args": [
+                {
+                  "atom": 3
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 3
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 1
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 3
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 1
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 3
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 1
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 3
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 2
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          2.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 3
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 2
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 3
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 2
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 3
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 3
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 3
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 3
+            },
+            {
+              "args": [
+                {
+                  "atom": 1
+                },
+                {
+                  "atom": 2
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 3
+            },
+            {
+              "args": [
+                {
+                  "atom": 1
+                },
+                {
+                  "atom": 2
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 3
+            },
+            {
+              "args": [
+                {
+                  "atom": 1
+                },
+                {
+                  "atom": 2
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 3
+            },
+            {
+              "args": [
+                {
+                  "atom": 1
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 3
+            },
+            {
+              "args": [
+                {
+                  "atom": 1
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 3
+            },
+            {
+              "args": [
+                {
+                  "atom": 1
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 3
+            },
+            {
+              "args": [
+                {
+                  "atom": 2
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 3
+            },
+            {
+              "args": [
+                {
+                  "atom": 2
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          2.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 3
+            },
+            {
+              "args": [
+                {
+                  "atom": 2
+                },
+                {
+                  "atom": 4
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          2.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 4
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 1
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 4
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 1
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 4
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 1
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 4
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 2
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 4
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 2
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 4
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 2
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 4
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 3
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 4
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 3
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          2.5,
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 4
+            },
+            {
+              "args": [
+                {
+                  "atom": 0
+                },
+                {
+                  "atom": 3
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          2.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 4
+            },
+            {
+              "args": [
+                {
+                  "atom": 1
+                },
+                {
+                  "atom": 2
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 4
+            },
+            {
+              "args": [
+                {
+                  "atom": 1
+                },
+                {
+                  "atom": 2
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          2.5,
+          2.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 4
+            },
+            {
+              "args": [
+                {
+                  "atom": 1
+                },
+                {
+                  "atom": 2
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 4
+            },
+            {
+              "args": [
+                {
+                  "atom": 1
+                },
+                {
+                  "atom": 3
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 4
+            },
+            {
+              "args": [
+                {
+                  "atom": 1
+                },
+                {
+                  "atom": 3
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 4
+            },
+            {
+              "args": [
+                {
+                  "atom": 1
+                },
+                {
+                  "atom": 3
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          2.5,
+          0.0
+        ],
+        "delta": 0.05,
+        "formula": {
+          "args": [
+            {
+              "atom": 4
+            },
+            {
+              "args": [
+                {
+                  "atom": 2
+                },
+                {
+                  "atom": 3
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.1,
+        "formula": {
+          "args": [
+            {
+              "atom": 4
+            },
+            {
+              "args": [
+                {
+                  "atom": 2
+                },
+                {
+                  "atom": 3
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  },
+  {
+    "env": "corr_mdp",
+    "n_tasks": 5,
+    "queries": [
+      {
+        "b": [
+          0.5,
+          0.5,
+          0.5,
+          2.5,
+          0.5,
+          0.0
+        ],
+        "delta": 0.2,
+        "formula": {
+          "args": [
+            {
+              "atom": 4
+            },
+            {
+              "args": [
+                {
+                  "atom": 2
+                },
+                {
+                  "atom": 3
+                }
+              ],
+              "k": 1
+            }
+          ],
+          "k": 2
+        }
+      }
+    ]
+  }
+]

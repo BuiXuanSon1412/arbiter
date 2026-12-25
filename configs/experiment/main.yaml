@@ -1,0 +1,14 @@
+# Query splits (README section 7.1). Changing anything here changes the splits,
+# which needs approval once they are committed.
+splits:
+  directory: splits
+  seed: 20261226
+  deltas: [0.05, 0.1, 0.2]
+  train_thresholds: [0.5, 2.5]
+  held_out_threshold: 1.5     # CorrMDP; validation and test only
+  gain_threshold: 0.0         # objective without a failure event in any query
+  test_higher_order:          # structures sampled per number of variables
+    4: 20                     # all of them
+    5: 20                     # of 180
+  placements: 2               # per structure in val and test; train uses every one
+  test_query_sets: 100        # sets of 2 or 3 simultaneous queries

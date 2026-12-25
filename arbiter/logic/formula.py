@@ -111,3 +111,16 @@ class Or(KofN):
 
     def __init__(self, *args: Formula) -> None:
         super().__init__(1, *args)
+
+
+def formula_to_dict(F: Formula) -> dict:
+    """JSON form: {"atom": i} or {"k": k, "args": [...]}."""
+    if isinstance(F, Atom):
+        return {"atom": F.index}
+    return {"k": F.k, "args": [formula_to_dict(a) for a in F.args]}
+
+
+def formula_from_dict(data: dict) -> Formula:
+    if "atom" in data:
+        return Atom(data["atom"])
+    return KofN(data["k"], *[formula_from_dict(a) for a in data["args"]])
