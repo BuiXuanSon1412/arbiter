@@ -94,6 +94,17 @@ With the half gain-only sampling (same setup, 40 training specifications, half g
 MAE 0.033 (gain-only 0.037, Dirichlet 0.029; gate 0.02); 18 of 40 policies exceed their limit,
 by 0.14 on average and 0.34 at most. The run took 55 minutes, two evaluations included.
 
+Scaling the `delta` input by 10 (tried, then removed) helped on ParityBandit but not on
+CorrMDP: MAE 0.036, 19 of 40 limits broken. On the 19 broken policies lambda is large (median
+90, range 17 to 193; `multiplier_bounds` does not bound the network output) and the critic also
+reports 18 of them as broken. So the actor is not acting on a signal it has. Next idea, untested:
+constrained samples get small gradients beside unconstrained ones (returns up to about 8, risks
+at most 1); try a cross-entropy actor loss toward `softmax(objective / temperature)`.
+
+The cross-entropy actor update was then tried on ParityBandit (two seeds, 6,000 iterations) and
+is **worse**: at `delta = 0` it picks the risky `odd` action with probability 0.82 to 0.99. The
+cause was not investigated. Source is unchanged. Do not retry it without diagnosing first.
+
 ## Before leaving this machine
 
 - Commit everything, including `CLAUDE.md` if the next machine should have the project rules.
