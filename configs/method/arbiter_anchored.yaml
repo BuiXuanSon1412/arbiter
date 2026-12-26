@@ -1,0 +1,6 @@
+kind: arbiter_anchored
+order: 3              # fixed basis in M3
+iterations: 20000     # not tuned
+library_size: 32
+gate_specs: null      # training specifications in the risk-error check; null means all
+config: {}            # overrides of NeuralConfig, e.g. {device: cuda}

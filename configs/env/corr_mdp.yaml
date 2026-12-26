@@ -1,0 +1,7 @@
+name: corr_mdp
+n_tasks: 5
+rho: 0.5
+kappa: 0.5
+horizon: 4
+thresholds: [0.5, 2.5]   # training
+grid: [0.5, 1.5, 2.5]    # certification; 1.5 is never trained on
