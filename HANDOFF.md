@@ -16,12 +16,10 @@ M3 has: neural ARBITER (finite MDPs only, fixed order-3 basis), direct query cri
 
 M3 still needs, in order:
 1. LP intervals in the neural model for formulas above the basis order; several queries at once.
-2. Certified mode for neural policies (policy library and certification episodes).
-3. Baselines 2, 3 and 7.
-4. `scripts/train.py`, `build_library.py`, `evaluate.py`; `configs/env`, `configs/method`; run
-   folders under `results/` (README section 3); `eval/metrics.py`, `eval/stats.py`.
-5. Gate: risk MAE below 0.02 over all training specifications and seeds.
-6. Decision point: report ARBITER against baselines 5 and 6, then stop and ask.
+2. Baselines 2, 3 and 7 (and their `configs/method` files).
+3. `eval/metrics.py`, `eval/stats.py` (seed intervals, hypervolume), `scripts/make_tables.py`.
+4. Gate: risk MAE below 0.02 over all training specifications and seeds.
+5. Decision point: report ARBITER against baselines 5 and 6, then stop and ask.
 
 M4 then needs a data-collection path for sampled (Gymnasium) environments: the neural code
 reads exact transition tables (`MDPArrays`). M5 needs that path plus continuous actions.
@@ -46,6 +44,15 @@ small, so measure whether the GPU helps before planning around it.
 The paper builds with Tectonic 0.17.0 (kept in the git-ignored `.tools/` on the old machine).
 CI (`.github/workflows/ci.yml`) has never run: the repository has no remote.
 
+## Running experiments
+
+    python scripts/train.py env=corr_mdp method=arbiter_anchored seed=0 config.device=cuda
+    python scripts/build_library.py --run results/<run_id> --episodes 10000 --order 3 --zeta 0.05
+    python scripts/evaluate.py --run results/<run_id> --phase val
+
+Methods: `arbiter_anchored`, `query_critic`. The return bank is evaluated on the same episodes
+as each run. Training has no checkpoints: an interrupted run starts again.
+
 ## Decisions by the user
 
 - `variables(F)` means essential variables.
@@ -64,6 +71,7 @@ CI (`.github/workflows/ci.yml`) has never run: the repository has no remote.
 - M5 stays in scope and will be continued on a GPU machine.
 - **Baseline 1 (KR-IQN): run the authors' code unchanged in a separate process, outside this
   repository, behind our own adapter.** Do not copy or port it (it states no license).
+- Return bank radius: union over all monotone formulas at every grid threshold (reads no split).
 - The user makes all commits.
 
 ## Implementation choices that differ from or add to the spec
@@ -79,8 +87,6 @@ CI (`.github/workflows/ci.yml`) has never run: the repository has no remote.
 - **Strict limits are not reliably obeyed.** On ParityBandit at `delta = 0` the actor keeps about
   40% on risky actions after 12,000 iterations although lambda is at its cap. Cause unknown; the
   test is marked as a known failure. Untested guess: the actor barely distinguishes `delta`.
-- Return bank: the README does not say how many queries its error radius must cover.
-  `ReturnBank.certify` requires `n_queries`. **Ask the user.**
 - Direct mode: the README does not say whether the actor acts greedily or by sampling.
 - CorrMDP thresholds are placeholders, not reference-policy quantiles.
 - Clopper-Pearson (optional in the README) gives asymmetric radii; the LP takes a symmetric `eta`.
@@ -104,6 +110,12 @@ at most 1); try a cross-entropy actor loss toward `softmax(objective / temperatu
 The cross-entropy actor update was then tried on ParityBandit (two seeds, 6,000 iterations) and
 is **worse**: at `delta = 0` it picks the risky `odd` action with probability 0.82 to 0.99. The
 cause was not investigated. Source is unchanged. Do not retry it without diagnosing first.
+
+Certified mode, same checkpoint as the half gain-only run (one seed, 32 library policies from
+training specifications, N = 10,000, radius 0.0256, grid {0.5, 1.5, 2.5}, 24 validation
+queries): 17 refused, 0 true violations. With exact moments and no radius, 12 were refused; all
+12 queries that an always-protect policy satisfies were then certified, against 7 with the
+radius. The optimum is not computed, so the gain lost to weak library policies is unknown.
 
 ## Before leaving this machine
 

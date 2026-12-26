@@ -7,8 +7,8 @@ from collections.abc import Callable, Sequence
 import numpy as np
 
 from arbiter.algo.arbiter import Spec
-from arbiter.envs.finite_mdp import FiniteMDP, Policy, terminal_law
-from arbiter.eval.rollout import sample_returns, stream_rng
+from arbiter.envs.finite_mdp import FiniteMDP, MDPArrays, Policy, terminal_law
+from arbiter.eval.rollout import BatchPolicy, exact_return_law, sample_returns, stream_rng
 from arbiter.risk.certificate import BankMoments
 
 Utility = Callable[[Sequence[float]], np.ndarray]
@@ -43,4 +43,36 @@ def sampled_bank(
     ]
     means = np.array([Z.mean(axis=0) for Z in returns])
     bank = BankMoments.from_returns(returns, grid, order)
+    return bank, lambda omega: means @ np.asarray(omega)
+
+
+def sample_library(
+    mdp: MDPArrays,
+    policies: Sequence[tuple[BatchPolicy, np.ndarray]],
+    n_episodes: int,
+    seed: int,
+) -> list[np.ndarray]:
+    """Fresh certification returns, (n_episodes, d), for each frozen (policy, budget) pair.
+
+    A policy is conditioned on its own budget. Episodes are drawn from the policy's exact
+    return law, which has the distribution of independent rollouts.
+    """
+    returns = []
+    for j, (policy, b) in enumerate(policies):
+        Z, p = exact_return_law(mdp, policy, b)
+        counts = stream_rng("certify", seed, j).multinomial(n_episodes, p / p.sum())
+        returns.append(np.repeat(Z, counts, axis=0))
+    return returns
+
+
+def bank_from_returns(
+    returns: Sequence[np.ndarray], grid: Sequence[Sequence[float]], order: int
+) -> tuple[BankMoments, Utility]:
+    """Moments of the first len(grid) objectives, and utilities over all of them.
+
+    Objectives past the grid carry no failure events (the gain), so they are left out of
+    the union bound.
+    """
+    bank = BankMoments.from_returns([Z[:, : len(grid)] for Z in returns], grid, order)
+    means = np.array([Z.mean(axis=0) for Z in returns])
     return bank, lambda omega: means @ np.asarray(omega)

@@ -164,6 +164,8 @@ def _risk_bounds(bank: BankMoments, eta: float, F: Formula, b: Sequence[float]) 
     """U_j for every policy; NaN where the moments are inconsistent."""
     if len(b) != bank.d:
         raise ValueError("b does not match the bank")
+    if any(i >= bank.d for i in F.variables()):
+        raise ValueError("the formula refers to an objective the bank has no events for")
 
     # Round b up to the grid. Above the grid, the event is taken to be certain.
     index = [int(np.searchsorted(g, x, side="left")) for g, x in zip(bank.grid, b, strict=True)]

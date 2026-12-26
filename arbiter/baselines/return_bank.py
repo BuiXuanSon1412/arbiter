@@ -10,7 +10,16 @@ import numpy as np
 from arbiter.envs.wrappers import failed
 from arbiter.eval.rollout import stream_rng
 from arbiter.logic.formula import Formula, Query
+from arbiter.logic.splits import monotone_formula_count
 from arbiter.risk.certificate import Deployment, select_mixture
+
+
+def monotone_query_count(n_tasks: int, grid_size: int) -> int:
+    """Every monotone formula at every grid threshold vector.
+
+    This is the set ARBITER's certificate covers, and it is fixed without reading any split.
+    """
+    return monotone_formula_count(n_tasks) * grid_size**n_tasks
 
 
 class ReturnBank:

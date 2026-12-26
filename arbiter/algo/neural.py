@@ -286,6 +286,23 @@ class NeuralArbiter:
             self._collect()
             self._update()
 
+    # ----- saving -----
+
+    _MODULES = ("encoder", "moments", "utility", "actor", "multiplier")
+
+    @property
+    def gain(self) -> np.ndarray:
+        """The gain-only preference."""
+        return self._gain.copy()
+
+    def state(self) -> dict:
+        """Network weights. Optimizers and replay are not kept, so training cannot resume."""
+        return {name: getattr(self, name).state_dict() for name in self._MODULES}
+
+    def load_state(self, state: dict) -> None:
+        for name in self._MODULES:
+            getattr(self, name).load_state_dict(state[name])
+
     # ----- queries -----
 
     def batch_policy(self, omega: np.ndarray, query: Query, greedy: bool = False) -> BatchPolicy:

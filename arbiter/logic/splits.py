@@ -66,6 +66,11 @@ def _monotone_tables(n: int) -> list[np.ndarray]:
     return [np.r_[lo, hi] for lo in lower for hi in lower if np.all(lo <= hi)]
 
 
+def monotone_formula_count(n: int) -> int:
+    """Number of non-constant monotone formulas over n given variables."""
+    return len(_monotone_tables(n)) - 2
+
+
 def _formula_from_table(table: np.ndarray, n: int) -> Formula:
     """k-of-n for symmetric functions, otherwise the minimal disjunctive normal form."""
     weight = np.array([bin(x).count("1") for x in range(2**n)])
