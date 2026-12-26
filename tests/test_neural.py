@@ -5,6 +5,7 @@ import pytest
 import torch
 
 from arbiter.algo.neural import NeuralArbiter, NeuralConfig
+from arbiter.baselines.query_critic import QueryCritic
 from arbiter.envs.parity import parity_bandit
 from arbiter.eval.rollout import exact_return_law
 from arbiter.logic.formula import And, Atom, KofN, Or, Query
@@ -33,7 +34,8 @@ def learner():
     model = NeuralArbiter(
         parity_bandit().arrays(), pool, thresholds=(0.5,), order=2, seed=0, config=config
     )
-    model.train(2500)
+    # The multiplier needs about 2000 iterations to bind and the actor more to follow.
+    model.train(6000)
     return model
 
 
@@ -58,7 +60,50 @@ def test_actor_takes_the_gain_when_unconstrained(learner):
 
 @pytest.mark.xfail(
     strict=False,
-    reason="known instability: with 2500 iterations seeds 1 and 3 of 0-3 still choose odd",
+    reason="known failure: with half gain-only preferences the actor keeps about 40% on risky "
+    "actions at delta = 0 although the multiplier is at its cap; cause not established",
 )
 def test_actor_respects_a_strict_limit(learner):
     assert chosen(learner, 0.0) == 2  # safe
+
+
+def test_networks_ignore_thresholds_of_objectives_no_formula_uses():
+    """Training relabels only task thresholds, so the others must not reach the networks."""
+    config = NeuralConfig(hidden=16)
+    model = NeuralArbiter(
+        parity_bandit().arrays(),
+        [Query(PAIR, B, 0.1)],
+        thresholds=(0.5,),
+        order=2,
+        seed=0,
+        config=config,
+    )
+    gain = np.array([0.0, 0.0, 0.0, 1.0])
+    outputs = []
+    for other in (0.0, 7.0):
+        query = Query(PAIR, (0.5, 0.5, other, other), 0.1)
+        policy = model.batch_policy(gain, query)
+        probs = policy(0, np.array([0]), np.array([query.b]))
+        outputs.append(np.concatenate([probs[0], model.initial_moments(gain, query)]))
+    np.testing.assert_allclose(outputs[0], outputs[1])
+
+
+@pytest.mark.parametrize("critic", [NeuralArbiter, QueryCritic])
+def test_every_tensor_is_placed_on_the_configured_device(critic):
+    """No GPU here, so make any tensor left on the default device unusable instead."""
+    kwargs = {"order": 2} if critic is NeuralArbiter else {}
+    model = critic(
+        parity_bandit().arrays(),
+        [Query(PAIR, B, 0.1)],
+        thresholds=(0.5,),
+        seed=0,
+        config=NeuralConfig(hidden=16, device="cpu"),
+        **kwargs,
+    )
+    model.train(1)  # Adam creates its own state on the first step
+    with torch.device("meta"):
+        model.train(2)
+        query = Query(PAIR, B, 0.1)
+        omega = np.array([0.0, 0.0, 0.0, 1.0])
+        model.initial_risk(omega, query)
+        model.batch_policy(omega, query, greedy=True)(0, np.array([0]), np.array([B]))

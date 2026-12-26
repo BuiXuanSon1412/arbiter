@@ -105,12 +105,8 @@ def certify(
     """Best mixture whose certified risk is at most `delta`, or a refusal."""
     utilities = _check_utilities(bank_moments, utilities)
     bounds = _risk_bounds(bank_moments, eta, F, b)
-    if np.isnan(bounds).any():
-        return Deployment(None, None, bounds, "inconsistent moments")
-    weights = _best_mixture(utilities, bounds, delta)
-    if weights is None:
-        return Deployment(None, None, bounds, "no feasible mixture")
-    return Deployment(weights, float(weights @ utilities), bounds)
+    result = select_mixture(bounds[None], np.array([delta]), utilities)
+    return Deployment(result.weights, result.value, bounds, result.reason)
 
 
 def certify_queries(
@@ -119,26 +115,42 @@ def certify_queries(
     """Like `certify` with one constraint per query; `risk_bounds` is (n_queries, M)."""
     utilities = _check_utilities(bank_moments, utilities)
     bounds = np.stack([_risk_bounds(bank_moments, eta, q.F, q.b) for q in queries])
+    return select_mixture(bounds, np.array([q.delta for q in queries]), utilities)
+
+
+def select_mixture(bounds: np.ndarray, deltas: np.ndarray, utilities: np.ndarray) -> Deployment:
+    """max w.u subject to bounds @ w <= deltas, w in the simplex.
+
+    `bounds` is (n_queries, M): an upper bound on each policy's risk for each query.
+    """
     if np.isnan(bounds).any():
         return Deployment(None, None, bounds, "inconsistent moments")
-    deltas = np.array([q.delta for q in queries])
+    if len(deltas) == 1:
+        weights = _best_mixture(utilities, bounds[0], float(deltas[0]))
+    else:
+        weights = _mixture_lp(utilities, bounds, deltas)
+    if weights is None:
+        return Deployment(None, None, bounds, "no feasible mixture")
+    return Deployment(weights, float(weights @ utilities), bounds)
+
+
+def _mixture_lp(u: np.ndarray, bounds: np.ndarray, deltas: np.ndarray) -> np.ndarray | None:
     res = linprog(
-        -utilities,
+        -u,
         A_ub=bounds,
         b_ub=deltas,
-        A_eq=np.ones((1, len(utilities))),
+        A_eq=np.ones((1, len(u))),
         b_eq=[1.0],
         bounds=(0, None),
         method="highs",
         options={"primal_feasibility_tolerance": 1e-10},
     )
-    if res.status == 0:
-        weights = np.clip(res.x, 0, None)
-        weights /= weights.sum()
-        # Never certify on the strength of a solver tolerance.
-        if np.all(bounds @ weights <= deltas + _TOL):
-            return Deployment(weights, float(weights @ utilities), bounds)
-    return Deployment(None, None, bounds, "no feasible mixture")
+    if res.status != 0:
+        return None
+    weights = np.clip(res.x, 0, None)
+    weights /= weights.sum()
+    # Never certify on the strength of a solver tolerance.
+    return weights if np.all(bounds @ weights <= deltas + _TOL) else None
 
 
 def _check_utilities(bank: BankMoments, utilities: np.ndarray) -> np.ndarray:

@@ -1,0 +1,16 @@
+# Same direct dependencies as requirements.in, with the default (CUDA) PyTorch from PyPI.
+# Regenerate requirements-gpu.lock with:
+#   uv pip compile requirements-gpu.in -o requirements-gpu.lock --python-version 3.11 \
+#       --python-platform x86_64-unknown-linux-gnu --generate-hashes, keeping the versions of requirements.lock
+numpy
+scipy
+torch
+gymnasium
+mo-gymnasium[mujoco]
+hydra-core
+pyyaml
+pandas
+pyarrow
+pytest
+ruff
+setuptools

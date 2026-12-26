@@ -21,10 +21,10 @@ class SpecEncoder(nn.Module):
         """`slack` is (B, d); returns (B, width)."""
         batch = len(slack)
         if isinstance(F, Atom):
-            index = torch.zeros(batch, self.d)
+            index = torch.zeros(batch, self.d, device=slack.device)
             index[:, F.index] = 1.0
             return self.leaf(torch.cat([index, slack[:, F.index : F.index + 1]], dim=1))
         children = sum(self.forward(a, slack) for a in F.args)
         n = len(F.args)
-        shape = torch.tensor([F.k / n, float(F.k), float(n)]).expand(batch, 3)
+        shape = torch.tensor([F.k / n, float(F.k), float(n)], device=slack.device).expand(batch, 3)
         return self.node(torch.cat([children, shape], dim=1))

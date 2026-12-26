@@ -11,6 +11,7 @@ import numpy as np
 import torch
 from torch import nn
 
+from arbiter.algo.preferences import draw_preferences
 from arbiter.envs.finite_mdp import MDPArrays
 from arbiter.envs.wrappers import failed
 from arbiter.eval.rollout import BatchPolicy, stream_rng
@@ -39,6 +40,8 @@ class NeuralConfig:
     logit_penalty: float = 1e-2  # keeps the softmax out of its zero-gradient region
     multiplier_bounds: tuple[float, float] = (-5.0, 50.0)  # range of g
     final_rate_fraction: float = 0.1  # linear decay of critic and actor rates
+    gain_fraction: float = 0.5  # share of gain-only preferences, the rest Dirichlet(1)
+    device: str = "cpu"  # networks and batches; simulation and replay stay in NumPy
 
 
 class _Replay:
@@ -58,10 +61,6 @@ class _Replay:
         self.prefix[index], self.reward[index] = prefix, reward
         self.next = (self.next + n) % capacity
         self.size = min(self.size + n, capacity)
-
-
-def _tensor(x: np.ndarray) -> torch.Tensor:
-    return torch.as_tensor(x, dtype=torch.float32)
 
 
 class NeuralArbiter:
@@ -85,20 +84,31 @@ class NeuralArbiter:
         self.thresholds = np.array(thresholds, dtype=float)
         tasks = sorted({i for F in self.formulas for i in F.variables()})
         self.tasks = np.array(tasks)
+        # Only task slacks are observed: the others decide no event and are never relabeled.
+        self._observed = np.isin(np.arange(self.d), self.tasks).astype(float)
         self.basis = [
             frozenset(c) for k in range(order + 1) for c in itertools.combinations(tasks, k)
         ]
         self._member = np.array([[i in S for i in range(self.d)] for S in self.basis])
         self._alpha: dict[Formula, torch.Tensor] = {}
+        # Gain objectives are those no training formula refers to.
+        gain = 1.0 - self._observed
+        if self.config.gain_fraction > 0 and not gain.any():
+            raise ValueError("gain-only preferences need an objective outside the formulas")
+        self._gain = gain / max(gain.sum(), 1.0)
         self.rng = stream_rng("train", seed)
         torch.manual_seed(seed)
 
         inputs = self.n_states + self.d + 1 + self.d + cfg.embed + 1
         self.encoder = SpecEncoder(self.d, cfg.embed)
-        self.moments = MomentCritic(inputs, self.n_actions, len(self.basis), cfg.hidden, cfg.heads)
+        self.moments = MomentCritic(
+            inputs, self.n_actions, self._n_outputs(), cfg.hidden, cfg.heads
+        )
         self.utility = UtilityCritic(inputs, self.n_actions, self.d, cfg.hidden)
         self.actor = Actor(inputs, self.n_actions, cfg.hidden)
         self.multiplier = Multiplier(self.d + cfg.embed + 1, cfg.hidden)
+        for module in (self.encoder, self.moments, self.utility, self.actor, self.multiplier):
+            module.to(cfg.device)
         critic_modules = [self.encoder, self.moments, self.utility]
         self._live = nn.ModuleList(critic_modules)
         self._target = copy.deepcopy(self._live).requires_grad_(False)
@@ -109,25 +119,38 @@ class NeuralArbiter:
         )
         self.replay = _Replay(cfg.replay_size, self.d)
 
-    # ----- inputs -----
+    # ----- what the risk critic predicts (overridden by the query-critic baseline) -----
 
-    def _alpha_of(self, F: Formula) -> torch.Tensor:
+    def _n_outputs(self) -> int:
+        return len(self.basis)
+
+    def _terminal(self, F: Formula, slack: np.ndarray) -> np.ndarray:
+        """Exact critic value at the end of an episode, shape (B, outputs)."""
+        return np.all(failed(slack)[:, None, :] | ~self._member[None], axis=2)
+
+    def _coefficients(self, F: Formula) -> torch.Tensor:
+        """Weights that turn the critic outputs into P(F)."""
         if F not in self._alpha:
             coefficients = mobius(F, self.d)
             if not set(coefficients) <= set(self.basis):
                 raise ValueError("the basis does not decode this formula")
-            self._alpha[F] = _tensor(np.array([coefficients.get(S, 0) for S in self.basis]))
+            self._alpha[F] = self._tensor(np.array([coefficients.get(S, 0) for S in self.basis]))
         return self._alpha[F]
 
+    # ----- inputs -----
+
+    def _tensor(self, x: np.ndarray) -> torch.Tensor:
+        return torch.as_tensor(x, dtype=torch.float32, device=self.config.device)
+
     def _features(self, s, slack, t, omega, embedding, delta) -> torch.Tensor:
-        """x = (s, c, t/T, omega, embed(F), delta)."""
+        """x = (s, c, t/T, omega, embed(F), delta), with c zeroed outside the tasks."""
         state = np.eye(self.n_states)[s]
-        plain = np.column_stack([state, slack, t / self.mdp.horizon, omega])
-        return torch.cat([_tensor(plain), embedding, _tensor(delta)[:, None]], dim=1)
+        plain = np.column_stack([state, slack * self._observed, t / self.mdp.horizon, omega])
+        return torch.cat([self._tensor(plain), embedding, self._tensor(delta)[:, None]], dim=1)
 
     def _draw_specs(self, n: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Preferences, budgets (per task from the training thresholds) and limits."""
-        omega = self.rng.dirichlet(np.ones(self.d), size=n)
+        omega = draw_preferences(self.rng, n, self._gain, self.config.gain_fraction)
         b = np.zeros((n, self.d))
         b[:, self.tasks] = self.rng.choice(self.thresholds, size=(n, len(self.tasks)))
         return omega, b, self.rng.choice(self.deltas, size=n)
@@ -144,9 +167,9 @@ class NeuralArbiter:
             slack = b[alive] - prefix[alive]
             with torch.no_grad():
                 time = np.full(len(alive), t)
-                embedding = self.encoder(F, _tensor(slack))
+                embedding = self.encoder(F, self._tensor(slack))
                 x = self._features(s[alive], slack, time, omega[alive], embedding, delta[alive])
-                probs = torch.softmax(self.actor(x), dim=1).numpy().astype(float)
+                probs = torch.softmax(self.actor(x), dim=1).cpu().numpy().astype(float)
             eps = self.config.exploration
             probs = (1 - eps) * probs / probs.sum(1, keepdims=True) + eps / self.n_actions
             a = (probs.cumsum(1) < self.rng.random((len(alive), 1))).sum(1)
@@ -180,25 +203,26 @@ class NeuralArbiter:
             slack = b - self.replay.prefix[index]
             reward = self.replay.reward[index]
             slack2 = slack - mdp.gamma ** t[:, None] * reward
-            rows, actions = torch.arange(size), torch.as_tensor(a)
+            rows = torch.arange(size, device=cfg.device)
+            actions = torch.as_tensor(a, device=cfg.device)
 
-            x = self._features(s, slack, t, omega, self.encoder(F, _tensor(slack)), delta)
+            x = self._features(s, slack, t, omega, self.encoder(F, self._tensor(slack)), delta)
             logits = self.moments(x)[:, rows, actions]  # (heads, B, moments)
             q = self.utility(x)[rows, actions]
 
             with torch.no_grad():
-                terminal = np.all(failed(slack2)[:, None, :] | ~self._member[None], axis=2)
+                terminal = self._terminal(F, slack2)
                 encoder2, moments2, utility2 = self._target
-                embedding2 = encoder2(F, _tensor(slack2))
+                embedding2 = encoder2(F, self._tensor(slack2))
                 x2 = self._features(s2, slack2, t + 1, omega, embedding2, delta)
                 pi2 = torch.softmax(self.actor(x2), dim=1)
                 # Heads are averaged for targets: decoding is not monotone in each moment.
                 m2 = torch.sigmoid(moments2(x2)).mean(0)
                 m2 = torch.einsum("ba,bam->bm", pi2, m2)
                 q2 = torch.einsum("ba,bad->bd", pi2, utility2(x2))
-                ends = torch.as_tensor(done)[:, None]
-                m_target = torch.where(ends, _tensor(terminal), m2)
-                q_target = _tensor(reward) + mdp.gamma * torch.where(ends, 0.0, q2)
+                ends = torch.as_tensor(done, device=cfg.device)[:, None]
+                m_target = torch.where(ends, self._tensor(terminal), m2)
+                q_target = self._tensor(reward) + mdp.gamma * torch.where(ends, 0.0, q2)
 
             bce = nn.functional.binary_cross_entropy_with_logits(logits, m_target.expand_as(logits))
             critic_loss = critic_loss + bce + nn.functional.mse_loss(q, q_target)
@@ -216,12 +240,14 @@ class NeuralArbiter:
     def _update_actor_and_multiplier(self, parts) -> None:
         actor_loss, multiplier_loss = 0.0, 0.0
         for F, x, omega, b, delta in parts:
-            alpha = self._alpha_of(F)
+            alpha = self._coefficients(F)
             size = len(delta)
             with torch.no_grad():
-                embedding0 = self.encoder(F, _tensor(b))
-                context = torch.cat([_tensor(omega), embedding0, _tensor(delta)[:, None]], dim=1)
-                gain = torch.einsum("bad,bd->ba", self.utility(x), _tensor(omega))
+                embedding0 = self.encoder(F, self._tensor(b))
+                context = torch.cat(
+                    [self._tensor(omega), embedding0, self._tensor(delta)[:, None]], dim=1
+                )
+                gain = torch.einsum("bad,bd->ba", self.utility(x), self._tensor(omega))
                 risk = torch.sigmoid(self.moments(x)).mean(0) @ alpha
                 # Initial states, for the multiplier target.
                 s0 = self.rng.choice(self.n_states, size=size, p=self.mdp.initial)
@@ -241,7 +267,7 @@ class NeuralArbiter:
             # Step g directly by U - delta, as in the tabular version: going through the
             # softplus derivative would freeze lambda once g is very negative.
             low, high = self.config.multiplier_bounds
-            excess = risk0 - _tensor(delta)
+            excess = risk0 - self._tensor(delta)
             blocked = ((g.detach() <= low) & (excess < 0)) | ((g.detach() >= high) & (excess > 0))
             multiplier_loss = multiplier_loss - (g * excess.masked_fill(blocked, 0.0)).mean()
         self.actor_optimizer.zero_grad()
@@ -269,13 +295,13 @@ class NeuralArbiter:
             n = len(states)
             with torch.no_grad():
                 tiled = np.tile(omega, (n, 1))
-                embedding = self.encoder(query.F, _tensor(slack))
+                embedding = self.encoder(query.F, self._tensor(slack))
                 delta = np.full(n, query.delta)
                 x = self._features(states, slack, np.full(n, t), tiled, embedding, delta)
                 logits = self.actor(x)
                 if greedy:
-                    return np.eye(self.n_actions)[logits.argmax(1).numpy()]
-                probs = torch.softmax(logits.double(), dim=1).numpy()
+                    return np.eye(self.n_actions)[logits.argmax(1).cpu().numpy()]
+                probs = torch.softmax(logits.double(), dim=1).cpu().numpy()
             return probs / probs.sum(1, keepdims=True)
 
         return policy
@@ -288,12 +314,12 @@ class NeuralArbiter:
         probs = self.batch_policy(omega, query)(0, states, slack)
         with torch.no_grad():
             tiled, delta = np.tile(omega, (n, 1)), np.full(n, query.delta)
-            embedding = self.encoder(query.F, _tensor(slack))
+            embedding = self.encoder(query.F, self._tensor(slack))
             x = self._features(states, slack, np.zeros(n), tiled, embedding, delta)
-            m = torch.sigmoid(self.moments(x)).mean(0).numpy()
+            m = torch.sigmoid(self.moments(x)).mean(0).cpu().numpy()
         return np.einsum("s,sa,sam->m", self.mdp.initial[states], probs, m)
 
     def initial_risk(self, omega: np.ndarray, query: Query) -> float:
         """Critic estimate of P(F) at the initial states. Not a certificate."""
-        alpha = self._alpha_of(query.F).numpy()
+        alpha = self._coefficients(query.F).cpu().numpy()
         return float(np.clip(alpha @ self.initial_moments(omega, query), 0, 1))
