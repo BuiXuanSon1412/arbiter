@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 
 import numpy as np
 
-from arbiter.envs.finite_mdp import FiniteMDP, Policy, state_key
+from arbiter.envs.finite_mdp import FiniteMDP, MDPArrays, Policy, state_key
 from arbiter.envs.wrappers import update_slack
 
 # Certification episodes must never share a stream with training.
@@ -56,3 +56,34 @@ def sample_returns(
                     following[key] = (o.next_state, C2, previous + int(k))
         frontier = following
     return np.repeat(np.array(atoms), counts, axis=0)
+
+
+BatchPolicy = Callable[[int, np.ndarray, np.ndarray], np.ndarray]
+
+
+def exact_return_law(
+    mdp: MDPArrays, policy: BatchPolicy, b: np.ndarray
+) -> tuple[np.ndarray, np.ndarray]:
+    """Exact law of the return, calling `policy(t, states, slack) -> (n, A)` once per step."""
+    b = np.asarray(b, dtype=float)
+    states = np.flatnonzero(mdp.initial > 0)
+    slack = np.tile(b, (len(states), 1))
+    mass = mdp.initial[states]
+    final_Z, final_p = [], []
+    for t in range(mdp.horizon):
+        probs = policy(t, states, slack)
+        joint = mass[:, None, None] * probs[:, :, None] * mdp.prob[states]
+        i, a, k = np.nonzero(joint)
+        s, p = states[i], joint[i, a, k]
+        slack2 = slack[i] - mdp.gamma**t * mdp.reward[s, a, k]
+        ends = mdp.done[s, a, k] | (t + 1 == mdp.horizon)
+        final_Z.append(b - slack2[ends])
+        final_p.append(p[ends])
+        keys = np.column_stack([mdp.next_state[s, a, k][~ends], np.round(slack2[~ends], 9) + 0.0])
+        if not len(keys):
+            break
+        merged, inverse = np.unique(keys, axis=0, return_inverse=True)
+        states, slack = merged[:, 0].astype(np.int64), merged[:, 1:]
+        mass = np.bincount(inverse.ravel(), weights=p[~ends])
+    Z, inverse = np.unique(np.round(np.vstack(final_Z), 9) + 0.0, axis=0, return_inverse=True)
+    return Z, np.bincount(inverse.ravel(), weights=np.concatenate(final_p))

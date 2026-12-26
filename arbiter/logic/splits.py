@@ -14,7 +14,7 @@ import numpy as np
 from arbiter.logic.canonical import canonical_key, truth_table
 from arbiter.logic.formula import And, Atom, Formula, KofN, Or, formula_to_dict
 
-SPLITS = ("train", "val", "test")
+SPLITS = ("train", "val", "test", "probe")
 PHASES = ("train", "val", "test")
 
 
@@ -41,6 +41,8 @@ def load_split(directory: Path, name: str, *, phase: str) -> list[Any]:
         raise ValueError(f"unknown phase {phase!r}")
     if name == "test" and phase != "test":
         raise LeakageError("test queries can only be loaded with --phase test")
+    if name == "probe" and phase == "train":
+        raise LeakageError("probe queries are for reporting, never for training")
     data = (Path(directory) / f"{name}.json").read_bytes()
     expected = (Path(directory) / f"{name}.json.sha256").read_text().strip()
     if hashlib.sha256(data).hexdigest() != expected:
@@ -162,14 +164,31 @@ def _query_sets(singles: list[dict], count: int, rng: np.random.Generator) -> li
     return sets
 
 
-def build_splits(directory: Path, config: Mapping) -> dict[str, str]:
-    """Write the three split files; returns their SHA-256 digests."""
-    rng = np.random.default_rng(config["seed"])
+def _test_higher_order(config: Mapping, rng: np.random.Generator) -> list[Formula]:
     higher = []
     for n, count in config["test_higher_order"].items():
         structures = monotone_structures(int(n))
         chosen = sorted(rng.choice(len(structures), size=count, replace=False))
         higher += [structures[i] for i in chosen]
+    return higher
+
+
+def build_probe(directory: Path, config: Mapping) -> str:
+    """Order-5 structures outside the test split, for the M3 decision report only."""
+    used = {
+        canonical_key(F) for F in _test_higher_order(config, np.random.default_rng(config["seed"]))
+    }
+    unused = [F for F in monotone_structures(5) if canonical_key(F) not in used]
+    rng = np.random.default_rng(config["seed"] + 1)
+    chosen = sorted(rng.choice(len(unused), size=config["probe_structures"], replace=False))
+    entries = _entries([unused[i] for i in chosen], "probe", config, rng)
+    return write_split(directory, "probe", entries)
+
+
+def build_splits(directory: Path, config: Mapping) -> dict[str, str]:
+    """Write the three split files; returns their SHA-256 digests."""
+    rng = np.random.default_rng(config["seed"])
+    higher = _test_higher_order(config, rng)
     splits = {
         "train": _entries(list(TRAIN_STRUCTURES), "train", config, rng),
         "val": _entries(list(VAL_STRUCTURES), "val", config, rng),

@@ -12,3 +12,4 @@ splits:
     5: 20                     # of 180
   placements: 2               # per structure in val and test; train uses every one
   test_query_sets: 100        # sets of 2 or 3 simultaneous queries
+  probe_structures: 20        # order 5, not in test; used only for the M3 report

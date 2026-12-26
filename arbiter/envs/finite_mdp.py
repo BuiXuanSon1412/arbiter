@@ -46,6 +46,34 @@ class FiniteMDP:
     def n_actions(self) -> int:
         return len(self.outcomes[0])
 
+    def arrays(self) -> MDPArrays:
+        """Padded arrays for vectorized simulation; padding has probability zero."""
+        width = max(len(o) for row in self.outcomes for o in row)
+        shape = (self.n_states, self.n_actions, width)
+        prob, reward = np.zeros(shape), np.zeros((*shape, self.d))
+        next_state, done = np.zeros(shape, dtype=np.int64), np.zeros(shape, dtype=bool)
+        for s, row in enumerate(self.outcomes):
+            for a, outcomes in enumerate(row):
+                for k, o in enumerate(outcomes):
+                    prob[s, a, k], reward[s, a, k] = o.prob, o.reward
+                    next_state[s, a, k], done[s, a, k] = o.next_state, o.done
+        return MDPArrays(
+            np.array(self.initial), prob, next_state, reward, done, self.horizon, self.gamma
+        )
+
+
+@dataclass(frozen=True)
+class MDPArrays:
+    """`prob`, `next_state`, `done` are (S, A, K); `reward` is (S, A, K, d)."""
+
+    initial: np.ndarray
+    prob: np.ndarray
+    next_state: np.ndarray
+    reward: np.ndarray
+    done: np.ndarray
+    horizon: int
+    gamma: float
+
 
 def state_key(t: int, s: int, C: np.ndarray) -> Key:
     """Hashable augmented state. Adding 0.0 turns -0.0 into 0.0."""

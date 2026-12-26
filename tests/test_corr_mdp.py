@@ -11,7 +11,7 @@ from arbiter.algo.library import exact_bank
 from arbiter.envs.corr_mdp import ACTIONS, corr_mdp, success_law
 from arbiter.envs.finite_mdp import moment_recursion, occupancy_lp, terminal_law
 from arbiter.envs.wrappers import failed, update_slack
-from arbiter.eval.rollout import sample_returns, stream_rng
+from arbiter.eval.rollout import exact_return_law, sample_returns, stream_rng
 from arbiter.logic.formula import And, Atom, KofN, Or, Query
 from arbiter.risk.certificate import certify
 from conftest import cube, subsets
@@ -170,3 +170,40 @@ def test_registered_gymnasium_environment():
         _, reward, terminated, truncated, _ = env.step(0)
         assert reward.shape == (4,) and not truncated
         assert terminated == (step == 3)
+
+
+def test_five_task_variant_keeps_marginals_and_lower_moments():
+    base, tilted = success_law(0.7, 0.4, 0.0, n=5), success_law(0.7, 0.4, 0.9, n=5)
+    fail = 1 - cube(5)
+    for S in subsets(5, 5)[1:]:
+        hit = fail[:, sorted(S)].all(axis=1)
+        if len(S) == 1:
+            assert base @ hit == pytest.approx(0.3)
+        if len(S) < 5:
+            assert tilted @ hit == pytest.approx(base @ hit)
+    assert tilted[0] > base[0]
+    mdp = corr_mdp(n_tasks=5)
+    assert (mdp.d, mdp.n_actions, mdp.horizon) == (6, 3, 4)
+    assert mdp.outcomes[0][0][0].reward[5] == 2.0
+
+
+@pytest.mark.parametrize("n_tasks", [3, 5])
+def test_batched_exact_law_matches_the_dictionary_version(n_tasks):
+    mdp = corr_mdp(rho=0.4, kappa=0.5, horizon=3, n_tasks=n_tasks)
+    b = np.array([1.5] * n_tasks + [0.0])
+
+    def policy(t, s, C):
+        z = np.sin(float(C.sum()) + s + t)
+        return np.array([0.5 + 0.4 * z, 0.3 - 0.2 * z, 0.2 - 0.2 * z])
+
+    def batched(t, states, slack):
+        return np.stack([policy(t, s, c[None]) for s, c in zip(states, slack, strict=True)])
+
+    Z, p = terminal_law(mdp, policy, [b])
+    Z2, p2 = exact_return_law(mdp.arrays(), batched, b)
+    assert p2.sum() == pytest.approx(1)
+    for S in subsets(n_tasks, 3):
+        columns = sorted(S)
+        first = p @ np.all(Z[:, columns] <= b[columns], axis=1)
+        second = p2 @ np.all(Z2[:, columns] <= b[columns] + 1e-9, axis=1)
+        assert second == pytest.approx(first, abs=1e-10)

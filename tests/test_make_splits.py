@@ -7,7 +7,13 @@ import yaml
 
 from arbiter.logic.canonical import canonical_key, truth_table
 from arbiter.logic.formula import And, Atom, KofN, Or, formula_from_dict, formula_to_dict
-from arbiter.logic.splits import build_splits, load_split, monotone_structures
+from arbiter.logic.splits import (
+    LeakageError,
+    build_probe,
+    build_splits,
+    load_split,
+    monotone_structures,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = yaml.safe_load((ROOT / "configs/experiment/main.yaml").read_text())["splits"]
@@ -101,3 +107,22 @@ def test_training_covers_every_placement(built):
             for q in e["queries"]
         }
         assert len(seen) == atoms + 2 * pairs + mixed
+
+
+def test_probe_is_order_five_and_disjoint_from_every_split(built, tmp_path):
+    _, data = built
+    digest = build_probe(tmp_path, CONFIG)
+    probe = load_split(tmp_path, "probe", phase="val")
+    found = structures(probe)
+    assert len(found) == CONFIG["probe_structures"]
+    assert {k.split(":")[0] for k in found} == {"5"}
+    for name in ("train", "val", "test"):
+        assert not found & structures(data[name])
+    assert {(e["env"], e["n_tasks"]) for e in probe} == {("corr_mdp", 5)}
+    assert (ROOT / "splits/probe.json.sha256").read_text().strip() == digest
+
+
+def test_probe_is_closed_to_training(tmp_path):
+    build_probe(tmp_path, CONFIG)
+    with pytest.raises(LeakageError):
+        load_split(tmp_path, "probe", phase="train")

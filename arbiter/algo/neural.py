@@ -1,0 +1,299 @@
+"""Neural ARBITER, anchored variant (README section 5.1), for finite MDPs, fixed basis."""
+
+from __future__ import annotations
+
+import copy
+import itertools
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+import numpy as np
+import torch
+from torch import nn
+
+from arbiter.envs.finite_mdp import MDPArrays
+from arbiter.envs.wrappers import failed
+from arbiter.eval.rollout import BatchPolicy, stream_rng
+from arbiter.logic.formula import Formula, Query
+from arbiter.logic.mobius import mobius
+from arbiter.models.actor import Actor, Multiplier
+from arbiter.models.moment_critic import MomentCritic
+from arbiter.models.spec_encoder import SpecEncoder
+from arbiter.models.utility_critic import UtilityCritic
+
+
+@dataclass(frozen=True)
+class NeuralConfig:
+    hidden: int = 256
+    embed: int = 64
+    heads: int = 2
+    batch_size: int = 256
+    formulas_per_batch: int = 8
+    episodes_per_iteration: int = 16
+    replay_size: int = 1_000_000
+    exploration: float = 0.1
+    rate: float = 3e-4
+    multiplier_rate: float = 1e-4
+    target_rate: float = 0.005
+    temperature: float = 0.02
+    logit_penalty: float = 1e-2  # keeps the softmax out of its zero-gradient region
+    multiplier_bounds: tuple[float, float] = (-5.0, 50.0)  # range of g
+    final_rate_fraction: float = 0.1  # linear decay of critic and actor rates
+
+
+class _Replay:
+    """Ring buffer of transitions with the discounted reward prefix."""
+
+    def __init__(self, capacity: int, d: int) -> None:
+        self.ints = np.zeros((capacity, 4), dtype=np.int64)  # s, t, a, s'
+        self.done = np.zeros(capacity, dtype=bool)
+        self.prefix = np.zeros((capacity, d))
+        self.reward = np.zeros((capacity, d))
+        self.size, self.next = 0, 0
+
+    def add(self, ints, done, prefix, reward) -> None:
+        n, capacity = len(done), len(self.done)
+        index = (self.next + np.arange(n)) % capacity
+        self.ints[index], self.done[index] = ints, done
+        self.prefix[index], self.reward[index] = prefix, reward
+        self.next = (self.next + n) % capacity
+        self.size = min(self.size + n, capacity)
+
+
+def _tensor(x: np.ndarray) -> torch.Tensor:
+    return torch.as_tensor(x, dtype=torch.float32)
+
+
+class NeuralArbiter:
+    def __init__(
+        self,
+        mdp: MDPArrays,
+        queries: Sequence[Query],
+        *,
+        thresholds: Sequence[float],
+        order: int,
+        seed: int,
+        config: NeuralConfig | None = None,
+    ) -> None:
+        """`queries` are the training queries; budgets are relabeled from `thresholds`."""
+        self.mdp, self.config = mdp, config or NeuralConfig()
+        cfg = self.config
+        self.n_states, self.n_actions = mdp.prob.shape[:2]
+        self.d = mdp.reward.shape[-1]
+        self.formulas: list[Formula] = list(dict.fromkeys(q.F for q in queries))
+        self.deltas = np.array(sorted({q.delta for q in queries}))
+        self.thresholds = np.array(thresholds, dtype=float)
+        tasks = sorted({i for F in self.formulas for i in F.variables()})
+        self.tasks = np.array(tasks)
+        self.basis = [
+            frozenset(c) for k in range(order + 1) for c in itertools.combinations(tasks, k)
+        ]
+        self._member = np.array([[i in S for i in range(self.d)] for S in self.basis])
+        self._alpha: dict[Formula, torch.Tensor] = {}
+        self.rng = stream_rng("train", seed)
+        torch.manual_seed(seed)
+
+        inputs = self.n_states + self.d + 1 + self.d + cfg.embed + 1
+        self.encoder = SpecEncoder(self.d, cfg.embed)
+        self.moments = MomentCritic(inputs, self.n_actions, len(self.basis), cfg.hidden, cfg.heads)
+        self.utility = UtilityCritic(inputs, self.n_actions, self.d, cfg.hidden)
+        self.actor = Actor(inputs, self.n_actions, cfg.hidden)
+        self.multiplier = Multiplier(self.d + cfg.embed + 1, cfg.hidden)
+        critic_modules = [self.encoder, self.moments, self.utility]
+        self._live = nn.ModuleList(critic_modules)
+        self._target = copy.deepcopy(self._live).requires_grad_(False)
+        self.critic_optimizer = torch.optim.Adam(self._live.parameters(), lr=cfg.rate)
+        self.actor_optimizer = torch.optim.Adam(self.actor.parameters(), lr=cfg.rate)
+        self.multiplier_optimizer = torch.optim.Adam(
+            self.multiplier.parameters(), lr=cfg.multiplier_rate
+        )
+        self.replay = _Replay(cfg.replay_size, self.d)
+
+    # ----- inputs -----
+
+    def _alpha_of(self, F: Formula) -> torch.Tensor:
+        if F not in self._alpha:
+            coefficients = mobius(F, self.d)
+            if not set(coefficients) <= set(self.basis):
+                raise ValueError("the basis does not decode this formula")
+            self._alpha[F] = _tensor(np.array([coefficients.get(S, 0) for S in self.basis]))
+        return self._alpha[F]
+
+    def _features(self, s, slack, t, omega, embedding, delta) -> torch.Tensor:
+        """x = (s, c, t/T, omega, embed(F), delta)."""
+        state = np.eye(self.n_states)[s]
+        plain = np.column_stack([state, slack, t / self.mdp.horizon, omega])
+        return torch.cat([_tensor(plain), embedding, _tensor(delta)[:, None]], dim=1)
+
+    def _draw_specs(self, n: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """Preferences, budgets (per task from the training thresholds) and limits."""
+        omega = self.rng.dirichlet(np.ones(self.d), size=n)
+        b = np.zeros((n, self.d))
+        b[:, self.tasks] = self.rng.choice(self.thresholds, size=(n, len(self.tasks)))
+        return omega, b, self.rng.choice(self.deltas, size=n)
+
+    # ----- acting -----
+
+    def _collect(self) -> None:
+        mdp, n = self.mdp, self.config.episodes_per_iteration
+        F = self.formulas[self.rng.integers(len(self.formulas))]
+        omega, b, delta = self._draw_specs(n)
+        s = self.rng.choice(self.n_states, size=n, p=mdp.initial)
+        prefix, alive = np.zeros((n, self.d)), np.arange(n)
+        for t in range(mdp.horizon):
+            slack = b[alive] - prefix[alive]
+            with torch.no_grad():
+                time = np.full(len(alive), t)
+                embedding = self.encoder(F, _tensor(slack))
+                x = self._features(s[alive], slack, time, omega[alive], embedding, delta[alive])
+                probs = torch.softmax(self.actor(x), dim=1).numpy().astype(float)
+            eps = self.config.exploration
+            probs = (1 - eps) * probs / probs.sum(1, keepdims=True) + eps / self.n_actions
+            a = (probs.cumsum(1) < self.rng.random((len(alive), 1))).sum(1)
+            a = np.minimum(a, self.n_actions - 1)
+            table = mdp.prob[s[alive], a]
+            k = (table.cumsum(1) < self.rng.random((len(alive), 1))).sum(1)
+            k = np.minimum(k, table.shape[1] - 1)
+            state = s[alive]
+            r, s2 = mdp.reward[state, a, k], mdp.next_state[state, a, k]
+            done = mdp.done[state, a, k] | (t + 1 == mdp.horizon)
+            ints = np.column_stack([state, np.full(len(alive), t), a, s2])
+            self.replay.add(ints, done, prefix[alive], r)
+            prefix[alive] += mdp.gamma**t * r
+            s[alive] = s2
+            alive = alive[~done]
+            if not len(alive):
+                break
+
+    # ----- learning -----
+
+    def _update(self) -> None:
+        cfg, mdp = self.config, self.mdp
+        size = cfg.batch_size // cfg.formulas_per_batch
+        critic_loss, parts = 0.0, []
+        for _ in range(cfg.formulas_per_batch):
+            F = self.formulas[self.rng.integers(len(self.formulas))]
+            index = self.rng.integers(self.replay.size, size=size)
+            s, t, a, s2 = self.replay.ints[index].T
+            done = self.replay.done[index]
+            omega, b, delta = self._draw_specs(size)  # relabeled, independent of behavior
+            slack = b - self.replay.prefix[index]
+            reward = self.replay.reward[index]
+            slack2 = slack - mdp.gamma ** t[:, None] * reward
+            rows, actions = torch.arange(size), torch.as_tensor(a)
+
+            x = self._features(s, slack, t, omega, self.encoder(F, _tensor(slack)), delta)
+            logits = self.moments(x)[:, rows, actions]  # (heads, B, moments)
+            q = self.utility(x)[rows, actions]
+
+            with torch.no_grad():
+                terminal = np.all(failed(slack2)[:, None, :] | ~self._member[None], axis=2)
+                encoder2, moments2, utility2 = self._target
+                embedding2 = encoder2(F, _tensor(slack2))
+                x2 = self._features(s2, slack2, t + 1, omega, embedding2, delta)
+                pi2 = torch.softmax(self.actor(x2), dim=1)
+                # Heads are averaged for targets: decoding is not monotone in each moment.
+                m2 = torch.sigmoid(moments2(x2)).mean(0)
+                m2 = torch.einsum("ba,bam->bm", pi2, m2)
+                q2 = torch.einsum("ba,bad->bd", pi2, utility2(x2))
+                ends = torch.as_tensor(done)[:, None]
+                m_target = torch.where(ends, _tensor(terminal), m2)
+                q_target = _tensor(reward) + mdp.gamma * torch.where(ends, 0.0, q2)
+
+            bce = nn.functional.binary_cross_entropy_with_logits(logits, m_target.expand_as(logits))
+            critic_loss = critic_loss + bce + nn.functional.mse_loss(q, q_target)
+            parts.append((F, x.detach(), omega, b, delta))
+
+        self.critic_optimizer.zero_grad()
+        (critic_loss / cfg.formulas_per_batch).backward()
+        self.critic_optimizer.step()
+        self._update_actor_and_multiplier(parts)
+        with torch.no_grad():
+            pairs = zip(self._target.parameters(), self._live.parameters(), strict=True)
+            for target, live in pairs:
+                target.lerp_(live, cfg.target_rate)
+
+    def _update_actor_and_multiplier(self, parts) -> None:
+        actor_loss, multiplier_loss = 0.0, 0.0
+        for F, x, omega, b, delta in parts:
+            alpha = self._alpha_of(F)
+            size = len(delta)
+            with torch.no_grad():
+                embedding0 = self.encoder(F, _tensor(b))
+                context = torch.cat([_tensor(omega), embedding0, _tensor(delta)[:, None]], dim=1)
+                gain = torch.einsum("bad,bd->ba", self.utility(x), _tensor(omega))
+                risk = torch.sigmoid(self.moments(x)).mean(0) @ alpha
+                # Initial states, for the multiplier target.
+                s0 = self.rng.choice(self.n_states, size=size, p=self.mdp.initial)
+                x0 = self._features(s0, b, np.zeros(size), omega, embedding0, delta)
+                pi0 = torch.softmax(self.actor(x0), dim=1)
+                m0 = torch.sigmoid(self.moments(x0)).mean(0)
+                risk0 = (torch.einsum("ba,bam->bm", pi0, m0) @ alpha).clamp(0, 1)
+            g = self.multiplier.logit(context)
+            lam = nn.functional.softplus(g)
+            logits = self.actor(x)
+            log_pi = torch.log_softmax(logits, dim=1)
+            # Dividing by 1 + lambda keeps the step size stable when the multiplier is large.
+            weight = lam.detach()[:, None]
+            objective = (gain - weight * risk) / (1 + weight) - self.config.temperature * log_pi
+            actor_loss = actor_loss - (log_pi.exp() * objective).sum(1).mean()
+            actor_loss = actor_loss + self.config.logit_penalty * logits.pow(2).mean()
+            # Step g directly by U - delta, as in the tabular version: going through the
+            # softplus derivative would freeze lambda once g is very negative.
+            low, high = self.config.multiplier_bounds
+            excess = risk0 - _tensor(delta)
+            blocked = ((g.detach() <= low) & (excess < 0)) | ((g.detach() >= high) & (excess > 0))
+            multiplier_loss = multiplier_loss - (g * excess.masked_fill(blocked, 0.0)).mean()
+        self.actor_optimizer.zero_grad()
+        (actor_loss / len(parts)).backward()
+        self.actor_optimizer.step()
+        self.multiplier_optimizer.zero_grad()
+        (multiplier_loss / len(parts)).backward()
+        self.multiplier_optimizer.step()
+
+    def train(self, iterations: int) -> None:
+        """Train for `iterations` steps, decaying the rates linearly over this call."""
+        for i in range(iterations):
+            fraction = 1 - (1 - self.config.final_rate_fraction) * i / iterations
+            for optimizer in (self.critic_optimizer, self.actor_optimizer):
+                optimizer.param_groups[0]["lr"] = self.config.rate * fraction
+            self._collect()
+            self._update()
+
+    # ----- queries -----
+
+    def batch_policy(self, omega: np.ndarray, query: Query, greedy: bool = False) -> BatchPolicy:
+        """Actor conditioned on one specification, for `exact_return_law`."""
+
+        def policy(t: int, states: np.ndarray, slack: np.ndarray) -> np.ndarray:
+            n = len(states)
+            with torch.no_grad():
+                tiled = np.tile(omega, (n, 1))
+                embedding = self.encoder(query.F, _tensor(slack))
+                delta = np.full(n, query.delta)
+                x = self._features(states, slack, np.full(n, t), tiled, embedding, delta)
+                logits = self.actor(x)
+                if greedy:
+                    return np.eye(self.n_actions)[logits.argmax(1).numpy()]
+                probs = torch.softmax(logits.double(), dim=1).numpy()
+            return probs / probs.sum(1, keepdims=True)
+
+        return policy
+
+    def initial_moments(self, omega: np.ndarray, query: Query) -> np.ndarray:
+        """Critic moments at the initial states under the current actor, heads averaged."""
+        states = np.flatnonzero(self.mdp.initial > 0)
+        n = len(states)
+        slack = np.tile(np.asarray(query.b, dtype=float), (n, 1))
+        probs = self.batch_policy(omega, query)(0, states, slack)
+        with torch.no_grad():
+            tiled, delta = np.tile(omega, (n, 1)), np.full(n, query.delta)
+            embedding = self.encoder(query.F, _tensor(slack))
+            x = self._features(states, slack, np.zeros(n), tiled, embedding, delta)
+            m = torch.sigmoid(self.moments(x)).mean(0).numpy()
+        return np.einsum("s,sa,sam->m", self.mdp.initial[states], probs, m)
+
+    def initial_risk(self, omega: np.ndarray, query: Query) -> float:
+        """Critic estimate of P(F) at the initial states. Not a certificate."""
+        alpha = self._alpha_of(query.F).numpy()
+        return float(np.clip(alpha @ self.initial_moments(omega, query), 0, 1))
