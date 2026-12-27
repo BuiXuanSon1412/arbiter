@@ -1,0 +1,7 @@
+kind: arbiter_anchored   # baseline 7: random basis, as large as B2
+order: 2
+random_basis: true
+iterations: 20000
+library_size: 32
+gate_specs: null
+config: {}

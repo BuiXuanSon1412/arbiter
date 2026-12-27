@@ -3,15 +3,16 @@
 from __future__ import annotations
 
 import copy
-import itertools
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 import numpy as np
 import torch
 from torch import nn
 
+from arbiter.algo.dual import feasible_interval
 from arbiter.algo.preferences import draw_preferences
+from arbiter.baselines.fixed_basis import fixed_basis
 from arbiter.envs.finite_mdp import MDPArrays
 from arbiter.envs.wrappers import failed
 from arbiter.eval.rollout import BatchPolicy, stream_rng
@@ -21,6 +22,7 @@ from arbiter.models.actor import Actor, Multiplier
 from arbiter.models.moment_critic import MomentCritic
 from arbiter.models.spec_encoder import SpecEncoder
 from arbiter.models.utility_critic import UtilityCritic
+from arbiter.risk.interval_lp import upper_vertices
 
 
 @dataclass(frozen=True)
@@ -46,6 +48,8 @@ class NeuralConfig:
 
 class _Replay:
     """Ring buffer of transitions with the discounted reward prefix."""
+
+    ARRAYS = ("ints", "done", "prefix", "reward")
 
     def __init__(self, capacity: int, d: int) -> None:
         self.ints = np.zeros((capacity, 4), dtype=np.int64)  # s, t, a, s'
@@ -73,8 +77,12 @@ class NeuralArbiter:
         order: int,
         seed: int,
         config: NeuralConfig | None = None,
+        basis: Sequence[frozenset[int]] | None = None,
     ) -> None:
-        """`queries` are the training queries; budgets are relabeled from `thresholds`."""
+        """`queries` are the training queries; budgets are relabeled from `thresholds`.
+
+        `basis` replaces the default, every subset of the tasks up to `order`.
+        """
         self.mdp, self.config = mdp, config or NeuralConfig()
         cfg = self.config
         self.n_states, self.n_actions = mdp.prob.shape[:2]
@@ -86,9 +94,7 @@ class NeuralArbiter:
         self.tasks = np.array(tasks)
         # Only task slacks are observed: the others decide no event and are never relabeled.
         self._observed = np.isin(np.arange(self.d), self.tasks).astype(float)
-        self.basis = [
-            frozenset(c) for k in range(order + 1) for c in itertools.combinations(tasks, k)
-        ]
+        self.basis = list(basis) if basis is not None else fixed_basis(tasks, order)
         self._member = np.array([[i in S for i in range(self.d)] for S in self.basis])
         self._alpha: dict[Formula, torch.Tensor] = {}
         # Gain objectives are those no training formula refers to.
@@ -128,14 +134,28 @@ class NeuralArbiter:
         """Exact critic value at the end of an episode, shape (B, outputs)."""
         return np.all(failed(slack)[:, None, :] | ~self._member[None], axis=2)
 
+    def _decodes(self, F: Formula) -> bool:
+        return set(mobius(F, self.d)) <= set(self.basis)
+
     def _coefficients(self, F: Formula) -> torch.Tensor:
-        """Weights that turn the critic outputs into P(F)."""
+        """Rows W with P(F) bounded by min_w w . outputs: one row (alpha) if F is decoded.
+
+        Otherwise the rows are the dual vertices of the upper bound, so the actor and the
+        multiplier work with U, its dual held fixed (README 5.1, step 6).
+        """
         if F not in self._alpha:
-            coefficients = mobius(F, self.d)
-            if not set(coefficients) <= set(self.basis):
-                raise ValueError("the basis does not decode this formula")
-            self._alpha[F] = self._tensor(np.array([coefficients.get(S, 0) for S in self.basis]))
+            if self._decodes(F):
+                coefficients = mobius(F, self.d)
+                rows = np.array([[coefficients.get(S, 0) for S in self.basis]])
+            else:
+                vertices, used = upper_vertices(F, self.basis, self.d)
+                rows = np.zeros((len(vertices), len(self.basis)))
+                rows[:, [self.basis.index(S) for S in used]] = vertices
+            self._alpha[F] = self._tensor(rows)
         return self._alpha[F]
+
+    def _risk(self, F: Formula, outputs: torch.Tensor) -> torch.Tensor:
+        return (outputs @ self._coefficients(F).T).amin(-1)
 
     # ----- inputs -----
 
@@ -240,7 +260,6 @@ class NeuralArbiter:
     def _update_actor_and_multiplier(self, parts) -> None:
         actor_loss, multiplier_loss = 0.0, 0.0
         for F, x, omega, b, delta in parts:
-            alpha = self._coefficients(F)
             size = len(delta)
             with torch.no_grad():
                 embedding0 = self.encoder(F, self._tensor(b))
@@ -248,13 +267,13 @@ class NeuralArbiter:
                     [self._tensor(omega), embedding0, self._tensor(delta)[:, None]], dim=1
                 )
                 gain = torch.einsum("bad,bd->ba", self.utility(x), self._tensor(omega))
-                risk = torch.sigmoid(self.moments(x)).mean(0) @ alpha
+                risk = self._risk(F, torch.sigmoid(self.moments(x)).mean(0))
                 # Initial states, for the multiplier target.
                 s0 = self.rng.choice(self.n_states, size=size, p=self.mdp.initial)
                 x0 = self._features(s0, b, np.zeros(size), omega, embedding0, delta)
                 pi0 = torch.softmax(self.actor(x0), dim=1)
                 m0 = torch.sigmoid(self.moments(x0)).mean(0)
-                risk0 = (torch.einsum("ba,bam->bm", pi0, m0) @ alpha).clamp(0, 1)
+                risk0 = self._risk(F, torch.einsum("ba,bam->bm", pi0, m0)).clamp(0, 1)
             g = self.multiplier.logit(context)
             lam = nn.functional.softplus(g)
             logits = self.actor(x)
@@ -277,14 +296,27 @@ class NeuralArbiter:
         (multiplier_loss / len(parts)).backward()
         self.multiplier_optimizer.step()
 
-    def train(self, iterations: int) -> None:
-        """Train for `iterations` steps, decaying the rates linearly over this call."""
-        for i in range(iterations):
+    def train(
+        self,
+        iterations: int,
+        *,
+        start: int = 0,
+        every: int | None = None,
+        checkpoint: Callable[[int], None] | None = None,
+    ) -> None:
+        """Run steps `start` to `iterations`, decaying the rates linearly over the whole run.
+
+        `checkpoint(done)` is called after every `every` steps, except the last.
+        """
+        for i in range(start, iterations):
             fraction = 1 - (1 - self.config.final_rate_fraction) * i / iterations
             for optimizer in (self.critic_optimizer, self.actor_optimizer):
                 optimizer.param_groups[0]["lr"] = self.config.rate * fraction
             self._collect()
             self._update()
+            done = i + 1
+            if checkpoint and every and done % every == 0 and done < iterations:
+                checkpoint(done)
 
     # ----- saving -----
 
@@ -296,12 +328,41 @@ class NeuralArbiter:
         return self._gain.copy()
 
     def state(self) -> dict:
-        """Network weights. Optimizers and replay are not kept, so training cannot resume."""
+        """Network weights only; see `training_state` for resuming."""
         return {name: getattr(self, name).state_dict() for name in self._MODULES}
 
     def load_state(self, state: dict) -> None:
         for name in self._MODULES:
             getattr(self, name).load_state_dict(state[name])
+
+    _OPTIMIZERS = ("critic_optimizer", "actor_optimizer", "multiplier_optimizer")
+
+    def training_state(self) -> dict:
+        """Everything a later `train(..., start=)` needs to continue exactly."""
+        replay = self.replay
+        return {
+            "networks": self.state(),
+            "target": self._target.state_dict(),
+            "optimizers": {n: getattr(self, n).state_dict() for n in self._OPTIMIZERS},
+            "replay": {
+                name: torch.from_numpy(getattr(replay, name)[: replay.size])
+                for name in replay.ARRAYS
+            },
+            "replay_next": replay.next,
+            "rng": self.rng.bit_generator.state,
+        }
+
+    def load_training_state(self, state: dict) -> None:
+        self.load_state(state["networks"])
+        self._target.load_state_dict(state["target"])
+        for name in self._OPTIMIZERS:
+            getattr(self, name).load_state_dict(state["optimizers"][name])
+        replay = self.replay
+        replay.size = len(state["replay"]["done"])
+        replay.next = state["replay_next"]
+        for name in replay.ARRAYS:
+            getattr(replay, name)[: replay.size] = state["replay"][name].cpu().numpy()
+        self.rng.bit_generator.state = state["rng"]
 
     # ----- queries -----
 
@@ -337,6 +398,15 @@ class NeuralArbiter:
         return np.einsum("s,sa,sam->m", self.mdp.initial[states], probs, m)
 
     def initial_risk(self, omega: np.ndarray, query: Query) -> float:
-        """Critic estimate of P(F) at the initial states. Not a certificate."""
-        alpha = self._coefficients(query.F).cpu().numpy()
-        return float(np.clip(alpha @ self.initial_moments(omega, query), 0, 1))
+        """Critic estimate of P(F), or of its upper bound, at the initial states.
+
+        Not a certificate.
+        """
+        moments = self.initial_moments(omega, query)
+        if self._decodes(query.F):
+            value = self._coefficients(query.F)[0].cpu().numpy() @ moments
+        else:  # any order: solve the interval LP, widening it if the critic is inconsistent
+            m_hat = dict(zip(self.basis, moments, strict=True))
+            m_hat[frozenset()] = 1.0
+            value = feasible_interval(query.F, self.basis, m_hat, self.d)[0].U
+        return float(np.clip(value, 0, 1))

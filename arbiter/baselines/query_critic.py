@@ -35,5 +35,8 @@ class QueryCritic(NeuralArbiter):
     def _terminal(self, F: Formula, slack: np.ndarray) -> np.ndarray:
         return F.evaluate(failed(slack).astype(int))[:, None]
 
+    def _decodes(self, F: Formula) -> bool:
+        return True  # the single output is P(F) itself
+
     def _coefficients(self, F: Formula) -> torch.Tensor:
-        return torch.ones(1, device=self.config.device)
+        return torch.ones(1, 1, device=self.config.device)

@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 
 import numpy as np
+import pandas as pd
 
 from arbiter.envs.finite_mdp import FiniteMDP, MDPArrays, Policy, state_key
 from arbiter.envs.wrappers import update_slack
@@ -61,6 +62,17 @@ def sample_returns(
 BatchPolicy = Callable[[int, np.ndarray, np.ndarray], np.ndarray]
 
 
+def unique_rows(x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """`np.unique(x, axis=0, return_inverse=True)`, by hashing one column at a time."""
+    codes = np.zeros(len(x), dtype=np.int64)
+    for column in x.T:
+        inverse, values = pd.factorize(column, sort=True)
+        codes, _ = pd.factorize(codes * len(values) + inverse, sort=True)  # stays below len(x)
+    first = np.empty(codes.max() + 1, dtype=np.int64)
+    first[codes[::-1]] = np.arange(len(x))[::-1]
+    return x[first], codes
+
+
 def exact_return_law(
     mdp: MDPArrays, policy: BatchPolicy, b: np.ndarray
 ) -> tuple[np.ndarray, np.ndarray]:
@@ -82,8 +94,8 @@ def exact_return_law(
         keys = np.column_stack([mdp.next_state[s, a, k][~ends], np.round(slack2[~ends], 9) + 0.0])
         if not len(keys):
             break
-        merged, inverse = np.unique(keys, axis=0, return_inverse=True)
+        merged, inverse = unique_rows(keys)
         states, slack = merged[:, 0].astype(np.int64), merged[:, 1:]
-        mass = np.bincount(inverse.ravel(), weights=p[~ends])
-    Z, inverse = np.unique(np.round(np.vstack(final_Z), 9) + 0.0, axis=0, return_inverse=True)
-    return Z, np.bincount(inverse.ravel(), weights=np.concatenate(final_p))
+        mass = np.bincount(inverse, weights=p[~ends])
+    Z, inverse = unique_rows(np.round(np.vstack(final_Z), 9) + 0.0)
+    return Z, np.bincount(inverse, weights=np.concatenate(final_p))

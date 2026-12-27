@@ -79,3 +79,13 @@ def test_evaluation_cannot_run_in_the_training_phase(run_dir):
 def test_thresholds_round_up_to_the_grid():
     grid = [0.5, 1.5]
     assert runs.round_up((0.0, 1.5, 2.0, 9.0), grid, 3) == (0.5, 1.5, float("inf"), 9.0)
+
+
+@pytest.mark.parametrize("method", ["fixed_b1", "random_basis"])
+def test_baseline_bases_run_through_certification_and_evaluation(method, tmp_path):
+    settings = ["iterations=3", "gate_specs=2", "library_size=3", "config.hidden=16"]
+    cfg = runs.load_config(ROOT / "configs", ["env=parity", f"method={method}", *settings])
+    run = runs.train(cfg, ROOT / "splits", tmp_path)
+    runs.build_library(run, ROOT / "splits", episodes=200, order=None, zeta=0.05)
+    table = runs.evaluate(run, ROOT / "splits", phase="val")
+    assert set(table[table["mode"] == "certified"].method) == {method, "return_bank"}

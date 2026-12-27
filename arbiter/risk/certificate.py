@@ -170,19 +170,19 @@ def _risk_bounds(bank: BankMoments, eta: float, F: Formula, b: Sequence[float]) 
     # Round b up to the grid. Above the grid, the event is taken to be certain.
     index = [int(np.searchsorted(g, x, side="left")) for g, x in zip(bank.grid, b, strict=True)]
     certain = {i for i, k in enumerate(index) if k == len(bank.grid[i])}
-    basis = [frozenset(), *bank.moments]
-
     bounds = np.empty(bank.n_policies)
     for j in range(bank.n_policies):
         m_hat, radius = {}, {}
         for S in bank.moments:
             open_ = S - certain
+            if open_ and open_ not in bank.moments:
+                continue  # a sparse basis lacks this moment; dropping S only widens
             if open_:
                 m_hat[S] = float(bank.moments[open_][(j, *[index[i] for i in sorted(open_)])])
                 radius[S] = eta
             else:
                 m_hat[S], radius[S] = 1.0, 0.0
-        result = interval(F, basis, m_hat, radius, bank.d)
+        result = interval(F, [frozenset(), *m_hat], m_hat, radius, bank.d)
         bounds[j] = result.U
     return bounds
 

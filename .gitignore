@@ -10,3 +10,6 @@ build/
 *.blg
 *.log
 *.out
+results/**/checkpoint.pt
+results/**/checkpoint.tmp
+results/*.pid

@@ -15,8 +15,8 @@ M3 has: neural ARBITER (finite MDPs only, fixed order-3 basis), direct query cri
 (baseline 5), return bank (baseline 6), committed splits and probe set.
 
 M3 still needs, in order:
-1. LP intervals in the neural model for formulas above the basis order; several queries at once.
-2. Baselines 2, 3 and 7 (and their `configs/method` files).
+1. Several simultaneous queries in direct mode (certified mode already handles them).
+2. Baselines 2 and 3 (and their `configs/method` files).
 3. `eval/metrics.py`, `eval/stats.py` (seed intervals, hypervolume), `scripts/make_tables.py`.
 4. Gate: risk MAE below 0.02 over all training specifications and seeds.
 5. Decision point: report ARBITER against baselines 5 and 6, then stop and ask.
@@ -50,8 +50,17 @@ CI (`.github/workflows/ci.yml`) has never run: the repository has no remote.
     python scripts/build_library.py --run results/<run_id> --episodes 10000 --order 3 --zeta 0.05
     python scripts/evaluate.py --run results/<run_id> --phase val
 
-Methods: `arbiter_anchored`, `query_critic`. The return bank is evaluated on the same episodes
-as each run. Training has no checkpoints: an interrupted run starts again.
+Methods: `arbiter_anchored`, `query_critic`, `fixed_b1`, `fixed_b2`, `fixed_b3`, `random_basis`. The return bank is evaluated on the same episodes
+as each run.
+
+For several seeds, use the resumable runner. It trains, builds the library (10,000 episodes) and
+evaluates val and probe; started again after an interruption, it skips finished steps and resumes
+training from the last checkpoint (every 500 iterations).
+
+    OMP_NUM_THREADS=1 python scripts/run_seeds.py env=corr_mdp --methods arbiter_anchored --seeds 0 1 2 3 4
+
+On the CPU machine one thread per process is fastest; two processes (one per method) fit in memory.
+Run folders started from uncommitted code keep a copy of it in `source.tar.gz`.
 
 ## Decisions by the user
 
@@ -71,6 +80,7 @@ as each run. Training has no checkpoints: an interrupted run starts again.
 - M5 stays in scope and will be continued on a GPU machine.
 - **Baseline 1 (KR-IQN): run the authors' code unchanged in a separate process, outside this
   repository, behind our own adapter.** Do not copy or port it (it states no license).
+- The random basis is as large as B2 in M3 (all singles kept); re-match to the adapted basis in M4.
 - Return bank radius: union over all monotone formulas at every grid threshold (reads no split).
 - The user makes all commits.
 
@@ -116,6 +126,25 @@ training specifications, N = 10,000, radius 0.0256, grid {0.5, 1.5, 2.5}, 24 val
 queries): 17 refused, 0 true violations. With exact moments and no radius, 12 were refused; all
 12 queries that an always-protect policy satisfies were then certified, against 7 with the
 radius. The optimum is not computed, so the gain lost to weak library policies is unknown.
+
+## M3 gate run and decision point (2026-12-27, CPU, 5 seeds, 20,000 iterations)
+
+Runs in `results/corr_mdp_*`; source kept in each `source.tar.gz`. Not for the paper until
+`make_tables.py` produces them. Mean and 95% t interval across seeds.
+
+- Gate (risk MAE < 0.02 on 165 training specs): ARBITER 0.027 +-0.004, FAILED on all seeds.
+  Query critic 0.016 +-0.002.
+- Certified, same library, moment certificate vs return bank: refused 0.71 vs 0.59 (val), 0.47 vs
+  0.23 (probe); value on commonly accepted queries lower by 0.61 and 0.92. No violations anywhere.
+- Certified, ARBITER library vs query-critic library (both with the moment certificate): value
+  higher by 0.42 +-0.33 (val, 7 queries) and 0.38 +-0.30 (probe, about 120); refusals equal.
+- Direct mode breaks limits often for both: val 0.73 vs 0.80, probe 0.39 +-0.19 vs 0.64 +-0.26
+  (ARBITER gains less there: 3.2 +-1.9 vs 5.3 +-1.7).
+- Critic error on unseen queries: val 0.11 vs 0.10, probe 0.10 +-0.06 vs 0.21 +-0.13.
+- Not done: refusal split by true feasibility; `eval/stats.py` (the comparison used a temporary
+  script).
+
+Waiting for the user's decision. M4 has not started.
 
 ## Before leaving this machine
 

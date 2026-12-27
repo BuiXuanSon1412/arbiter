@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import itertools
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 
@@ -193,3 +194,33 @@ def _solve_by_columns(cost, points, basis, lo, hi, max_iterations):
         columns += new
         present.update(new)
     raise _Unfinished
+
+
+VERTEX_MAX_VARS = 4
+
+
+def upper_vertices(
+    F: Formula, basis: Iterable[Iterable[int]], d: int
+) -> tuple[np.ndarray, list[Subset]]:
+    """All vertices of the dual of the upper bound, for repeated evaluation at eta = 0.
+
+    Returns (V, subsets) with U(m) = min_v V[v] . m[subsets] for consistent moments m.
+    Only subsets of variables(F) are used, which can only widen the bound.
+    """
+    variables = sorted(F.variables())
+    if len(variables) > VERTEX_MAX_VARS:
+        raise ValueError(f"vertex enumeration supports at most {VERTEX_MAX_VARS} variables")
+    kept = [S for S in normalize_basis(basis, d) if S <= set(variables)]
+    position = {v: k for k, v in enumerate(variables)}
+    points = cube_points(len(variables))
+    features = feature_matrix(points, [frozenset(position[i] for i in S) for S in kept])
+    e = np.zeros((len(points), max([*F.leaves(), *variables]) + 1), dtype=np.int8)
+    e[:, variables] = points
+    values = F.evaluate(e).astype(float)
+
+    rows = np.array(list(itertools.combinations(range(len(points)), len(kept))))
+    systems = features[rows]
+    regular = np.abs(np.linalg.det(systems)) > 0.5  # the matrices are integral
+    solutions = np.linalg.solve(systems[regular], values[rows[regular]][..., None])[..., 0]
+    feasible = np.all(solutions @ features.T >= values - _TOL, axis=1)
+    return np.unique(np.round(solutions[feasible], 9) + 0.0, axis=0), kept

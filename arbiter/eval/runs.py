@@ -6,10 +6,12 @@ built, library.npz and eval_<phase>.parquet.
 
 from __future__ import annotations
 
+import dataclasses
 import datetime
 import platform
 import resource
 import subprocess
+import tarfile
 import time
 from collections.abc import Sequence
 from importlib import metadata
@@ -24,6 +26,7 @@ import yaml
 from arbiter.algo.library import bank_from_returns, sample_library
 from arbiter.algo.neural import NeuralArbiter, NeuralConfig
 from arbiter.algo.preferences import draw_preferences
+from arbiter.baselines.fixed_basis import random_basis
 from arbiter.baselines.query_critic import QueryCritic
 from arbiter.baselines.return_bank import ReturnBank, monotone_query_count
 from arbiter.envs.corr_mdp import corr_mdp
@@ -38,6 +41,7 @@ from arbiter.risk.features import TIE_TOL
 
 Config = dict[str, Any]
 EVAL_PHASES = ("val", "test", "probe")
+SOURCES = ("arbiter", "scripts", "configs", "splits")
 
 
 def load_config(directory: Path, arguments: Sequence[str]) -> Config:
@@ -46,7 +50,8 @@ def load_config(directory: Path, arguments: Sequence[str]) -> Config:
     env = yaml.safe_load((Path(directory) / "env" / f"{pairs.pop('env')}.yaml").read_text())
     name = pairs.pop("method")
     method = yaml.safe_load((Path(directory) / "method" / f"{name}.yaml").read_text())
-    cfg = {"env": env, "method": name, "seed": int(pairs.pop("seed", 0)), **method}
+    cfg = {"env": env, "method": name, "seed": int(pairs.pop("seed", 0))}
+    cfg |= {"checkpoint_every": 500, **method}
     cfg["config"] = dict(cfg.get("config") or {})
     for key, value in pairs.items():
         target = cfg
@@ -94,7 +99,11 @@ def build_model(cfg: Config, splits: Path) -> NeuralArbiter:
     if cfg["kind"] == "query_critic":
         return QueryCritic(mdp, queries, **kwargs)
     if cfg["kind"] == "arbiter_anchored":
-        return NeuralArbiter(mdp, queries, order=cfg["order"], **kwargs)
+        basis = None
+        if cfg.get("random_basis"):
+            tasks = {i for q in queries for i in q.F.variables()}
+            basis = random_basis(tasks, cfg["order"], stream_rng("train", cfg["seed"], 2))
+        return NeuralArbiter(mdp, queries, order=cfg["order"], basis=basis, **kwargs)
     raise ValueError(f"unknown method kind {cfg['kind']!r}")
 
 
@@ -124,7 +133,7 @@ def _git_sha() -> str:
                 ["git", "-C", str(root), *args], capture_output=True, text=True, check=True
             ).stdout.strip()
 
-        dirty = git("status", "--porcelain", "--untracked-files=no")
+        dirty = git("status", "--porcelain", "--", *SOURCES)
         return git("rev-parse", "HEAD") + ("-dirty" if dirty else "")
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
@@ -140,19 +149,68 @@ def _environment_report() -> str:
     return "\n".join(lines) + "\n"
 
 
-def train(cfg: Config, splits: Path, results: Path) -> Path:
+def _snapshot(run: Path, name: str) -> None:
+    """Keep the code a run actually used when the commit alone does not identify it."""
+    sha = _git_sha()
+    with (run / "git_sha.txt").open("a") as f:
+        f.write(sha + "\n")
+    if sha.endswith("-dirty") or sha == "unknown":
+        root = Path(__file__).parents[2]
+        with tarfile.open(run / name, "w:gz") as tar:
+            for source in SOURCES:
+                tar.add(
+                    root / source,
+                    arcname=source,
+                    filter=lambda f: None if "__pycache__" in f.name else f,
+                )
+
+
+def save_checkpoint(path: Path, model: NeuralArbiter, done: int, seconds: float) -> None:
+    """Write beside the old checkpoint and swap, so an interruption cannot leave half a file."""
+    partial = path.with_suffix(".tmp")
+    torch.save({"done": done, "seconds": seconds, "model": model.training_state()}, partial)
+    partial.replace(path)
+
+
+def find_run(cfg: Config, results: Path) -> Path | None:
+    """The newest run folder with this environment, method and seed, if any."""
+    pattern = f"{cfg['env']['name']}_{cfg['method']}_s{cfg['seed']}_*"
+    found = sorted(Path(results).glob(pattern))
+    if not found:
+        return None
+    if yaml.safe_load((found[-1] / "config.yaml").read_text()) != cfg:
+        raise ValueError(f"{found[-1]} was run with other settings; move it away first")
+    return found[-1]
+
+
+def train(cfg: Config, splits: Path, results: Path, *, resume: Path | None = None) -> Path:
     """Train on the training split and record the M3 risk-error check. Returns the run folder."""
-    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
-    run = Path(results) / f"{cfg['env']['name']}_{cfg['method']}_s{cfg['seed']}_{stamp}"
-    run.mkdir(parents=True)
-    (run / "config.yaml").write_text(yaml.safe_dump(cfg, sort_keys=False))
-    (run / "git_sha.txt").write_text(_git_sha() + "\n")
-    (run / "env.txt").write_text(_environment_report())
+    if resume is not None:
+        run = Path(resume)
+        if yaml.safe_load((run / "config.yaml").read_text()) != cfg:
+            raise ValueError(f"{run} was started with other settings")
+    else:
+        stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+        run = Path(results) / f"{cfg['env']['name']}_{cfg['method']}_s{cfg['seed']}_{stamp}"
+        run.mkdir(parents=True)
+        (run / "config.yaml").write_text(yaml.safe_dump(cfg, sort_keys=False))
+        (run / "env.txt").write_text(_environment_report())
 
     model = build_model(cfg, splits)
+    checkpoint, done, before = run / "checkpoint.pt", 0, 0.0
+    if checkpoint.exists():
+        saved = torch.load(checkpoint, map_location="cpu", weights_only=False)
+        model.load_training_state(saved["model"])
+        done, before = saved["done"], saved["seconds"]
+    _snapshot(run, f"source_from_{done}.tar.gz" if done else "source.tar.gz")
     start = time.time()
-    model.train(cfg["iterations"])
-    seconds = time.time() - start
+    model.train(
+        cfg["iterations"],
+        start=done,
+        every=cfg["checkpoint_every"],
+        checkpoint=lambda n: save_checkpoint(checkpoint, model, n, before + time.time() - start),
+    )
+    seconds = before + time.time() - start
     torch.save(model.state(), run / "model.pt")
 
     queries = training_queries(splits, cfg["env"])
@@ -179,6 +237,7 @@ def train(cfg: Config, splits: Path, results: Path) -> Path:
             }
         )
     pd.DataFrame(rows).to_parquet(run / "metrics.parquet")
+    checkpoint.unlink(missing_ok=True)
     return run
 
 
@@ -202,8 +261,13 @@ def _library_policies(
     ]
 
 
-def build_library(run: Path, splits: Path, *, episodes: int, order: int, zeta: float) -> None:
+def build_library(
+    run: Path, splits: Path, *, episodes: int, order: int | None, zeta: float
+) -> None:
+    """`order` defaults to the largest subset of the run's basis (3 for the query critic)."""
     cfg, model = load_run(run, splits)
+    if order is None:
+        order = max(len(S) for S in model.basis) or 3
     queries = training_queries(splits, cfg["env"])
     rng = stream_rng("train", cfg["seed"], 1)  # the choice of policies, not their episodes
     index = rng.choice(
@@ -244,6 +308,9 @@ def evaluate(run: Path, splits: Path, *, phase: str) -> pd.DataFrame:
     laws = [exact_return_law(model.mdp, pi, b) for pi, b in policies]
 
     bank, utility = bank_from_returns(returns, [env["grid"]] * n, order)
+    if cfg["kind"] == "arbiter_anchored":  # certify with the moments of the run's own basis
+        kept = {S: m for S, m in bank.moments.items() if S in set(model.basis)}
+        bank = dataclasses.replace(bank, moments=kept)
     eta = hoeffding_radius(
         d=n,
         order=order,
@@ -294,10 +361,7 @@ def evaluate(run: Path, splits: Path, *, phase: str) -> pd.DataFrame:
             risk = true_risk(law, query)
             estimate = np.nan
             if not greedy:  # the critic estimate refers to the sampled actor
-                try:
-                    estimate = model.initial_risk(gain, query)
-                except ValueError:  # the basis does not decode this formula
-                    pass
+                estimate = model.initial_risk(gain, query)
             rows.append(
                 common
                 | {

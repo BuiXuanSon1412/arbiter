@@ -1,0 +1,6 @@
+kind: arbiter_anchored   # baseline 7: fixed basis B3
+order: 3
+iterations: 20000
+library_size: 32
+gate_specs: null
+config: {}
