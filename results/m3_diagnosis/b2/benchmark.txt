@@ -1,0 +1,13 @@
+### cpu
+collecting the dataset
+arbiter_anchored: 0.0606 s per iteration
+query_critic: 0.0568 s per iteration
+evaluation: 9.4 s per specification for one seed
+device cpu: about 2.8 hours for 3 seeds at 20,000 iterations (evaluation share is rough)
+### cuda
+collecting the dataset
+arbiter_anchored: 0.1238 s per iteration
+query_critic: 0.1230 s per iteration
+evaluation: 9.2 s per specification for one seed
+device cuda: about 5.0 hours for 3 seeds at 20,000 iterations (evaluation share is rough)
+EXIT

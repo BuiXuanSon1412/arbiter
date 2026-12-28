@@ -1,0 +1,38 @@
+policy_run: corr_mdp_arbiter_anchored_s0_20261227-032454
+env:
+  name: corr_mdp
+  n_tasks: 5
+  rho: 0.5
+  kappa: 0.5
+  horizon: 4
+  thresholds:
+  - 0.5
+  - 2.5
+  grid:
+  - 0.5
+  - 1.5
+  - 2.5
+config:
+  hidden: 256
+  embed: 64
+  heads: 2
+  batch_size: 256
+  formulas_per_batch: 8
+  episodes_per_iteration: 16
+  replay_size: 1000000
+  exploration: 0.1
+  rate: 0.0003
+  multiplier_rate: 0.0001
+  target_rate: 0.005
+  temperature: 0.02
+  logit_penalty: 0.01
+  multiplier_bounds:
+  - -5.0
+  - 50.0
+  final_rate_fraction: 0.1
+  gain_fraction: 0.5
+  device: cpu
+order: 3
+iterations: 20000
+transitions: 1000000
+data_seed: 0

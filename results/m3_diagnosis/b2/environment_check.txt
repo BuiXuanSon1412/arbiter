@@ -1,0 +1,18 @@
+# Environment check, 2026-12-28 (Windows 11, venv .venv, Python 3.11.9)
+torch 2.16.0+cu132 cuda available True
+device NVIDIA GeForce RTX 5070 capability (12, 0)
+cuda matmul ran: True
+No broken requirements found.
+ruff: All checks passed!
+
+# pytest, run in six independent groups in parallel (OMP_NUM_THREADS=1); final lines of each group
+group 1: 38 passed in 285.79s (0:04:45)
+group 2: 16 passed, 1 xfailed in 351.88s (0:05:51)
+group 3a: 8 passed in 8.91s
+group 3b: 11 passed in 91.05s (0:01:31)
+group 4: 82 passed in 53.49s
+group 5: 108 passed in 29.51s
+group 6: 47 passed in 49.78s
+
+# first run of groups 3 and 5 failed with 'SHA-256 mismatch for split' because the Windows checkout
+# had CRLF line endings in splits/*; the committed bytes match splits/*.sha256 (see REPORT.md, B2 setup).
