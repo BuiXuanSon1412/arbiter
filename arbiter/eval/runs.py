@@ -9,7 +9,6 @@ from __future__ import annotations
 import dataclasses
 import datetime
 import platform
-import resource
 import subprocess
 import tarfile
 import time
@@ -124,6 +123,15 @@ def round_up(b: Sequence[float], grid: Sequence[float], n_tasks: int) -> tuple[f
 # ----- training -----
 
 
+def _peak_memory_mb() -> float:
+    """Peak resident memory of this process; NaN where the `resource` module is missing."""
+    try:
+        import resource
+    except ImportError:  # Windows
+        return float("nan")
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
+
+
 def _git_sha() -> str:
     root = Path(__file__).parents[2]
     try:
@@ -233,7 +241,7 @@ def train(cfg: Config, splits: Path, results: Path, *, resume: Path | None = Non
                 "risk_error": abs(estimate - exact),
                 "return_gain": float(law[1] @ (law[0] @ model.gain)),
                 "train_seconds": seconds,
-                "peak_memory_mb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024,
+                "peak_memory_mb": _peak_memory_mb(),
             }
         )
     pd.DataFrame(rows).to_parquet(run / "metrics.parquet")
