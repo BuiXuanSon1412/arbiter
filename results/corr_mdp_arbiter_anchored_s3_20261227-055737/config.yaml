@@ -1,0 +1,22 @@
+env:
+  name: corr_mdp
+  n_tasks: 5
+  rho: 0.5
+  kappa: 0.5
+  horizon: 4
+  thresholds:
+  - 0.5
+  - 2.5
+  grid:
+  - 0.5
+  - 1.5
+  - 2.5
+method: arbiter_anchored
+seed: 3
+checkpoint_every: 500
+kind: arbiter_anchored
+order: 3
+iterations: 20000
+library_size: 32
+gate_specs: null
+config: {}
