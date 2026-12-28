@@ -144,7 +144,41 @@ Runs in `results/corr_mdp_*`; source kept in each `source.tar.gz`. Not for the p
 - Not done: refusal split by true feasibility; `eval/stats.py` (the comparison used a temporary
   script).
 
+### Why the moment certificate loses (val and probe, 5 ARBITER libraries)
+
+For rules the basis expresses, the moments come from the same episodes the bank stores, so both
+give the same estimate and differ only in the margin. Mean margin above the empirical P(F):
+
+| certificate | val | probe | refused val / probe |
+|---|---|---|---|
+| moments, order 3 | 0.086 | 0.094 | 0.71 / 0.47 |
+| moments, all orders | 0.089 | 0.095 | 0.72 / 0.48 |
+| return bank | 0.033 | 0.033 | 0.59 / 0.23 |
+| no margin (reference) | 0 | 0 | 0.50 / 0.15 |
+
+The per-moment radius (0.026) is below the bank's (0.033), but it is multiplied by the rule's
+coefficients (median sum 5 on val, 10 on probe). Order-3 truncation costs little (margin 0.003
+with no radius). Not tested: variance-aware radii, more episodes, many more objectives.
+
 Waiting for the user's decision. M4 has not started.
+
+## M3 diagnosis, part 1 (2026-12-28)
+
+Report: `results/m3_diagnosis/REPORT.md`; tables: `tables.md` there.
+
+- With fair margins ARBITER still does not beat the return bank. Full basis with a one-number
+  margin equals it; order 3 or per-moment margins are worse.
+- Variance-aware margins help both. The moment-by-moment addition explains most of the old gap.
+- Critic error over visited states is about twice the query critic's; not yet on shared data.
+
+To rebuild: `scripts/diagnose_certificates.py --seed K` (K = 0..4), then
+`scripts/diagnose_critic.py --run results/<run_id>` for the 10 runs, **one at a time** (about
+1.8 GB and 25 minutes per ARBITER run; three at once ran this machine out of memory), then
+`scripts/m3_report.py`.
+
+Next, approved: task B2 (shared-data critic comparison, at most 5 h wall clock, 3 seeds first,
+save dataset, fixed policy, seeds, configs; checkpoint), the B3 checks, the B4 protocol (do not
+run it). Stop and report after that.
 
 ## Before leaving this machine
 

@@ -1,0 +1,7 @@
+method,kind,margin
+bank,certified,clopper_pearson
+bank,calibrated,boot_all_studentized_calibrated
+arbiter_b3,certified,single_clopper_pearson
+arbiter_b3,calibrated,boot_all_studentized_calibrated
+arbiter_full,certified,single_clopper_pearson
+arbiter_full,calibrated,boot_all_studentized_calibrated
