@@ -189,21 +189,24 @@ def certificate_tables(out):
     )
 
 
-def critic_tables(out):
-    paths = sorted(OUT.glob("critic_*.parquet"))
+STATES_NOTE = (
+    "Mean absolute error over the augmented states each run's own policy reaches, weighted "
+    "by visit probability, for the training specifications of the gate check. The two "
+    "methods act differently, so they are not measured on the same states. 'Relative' is "
+    "total absolute error over total true probability. The gate itself uses initial states "
+    "only.\n"
+)
+
+
+def critic_tables(out, folder=OUT, note=STATES_NOTE):
+    paths = sorted(folder.glob("critic_*.parquet"))
     if not paths:
         return
     raw = pd.concat([pd.read_parquet(p) for p in paths])
     # The empty moment is the constant 1: it has no error and would dilute the averages.
     raw = raw[(raw.kind != "moment") | (raw["size"] > 0)]
     out.append("## Critic error by group\n")
-    out.append(
-        "Mean absolute error over the augmented states each run's own policy reaches, weighted "
-        "by visit probability, for the training specifications of the gate check. The two "
-        "methods act differently, so they are not measured on the same states. 'Relative' is "
-        "total absolute error over total true probability. The gate itself uses initial states "
-        "only.\n"
-    )
+    out.append(note)
 
     def grouped(kind, column, order=None):
         data = raw[raw.kind == kind]

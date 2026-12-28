@@ -104,26 +104,26 @@ def critic(model, omega, query, layer, t):
         return torch.sigmoid(model.moments(x)).mean(0).cpu().numpy().astype(float)
 
 
-def main(run: Path) -> None:
-    cfg, model = runs.load_run(run, ROOT / "splits")
-    is_moment = cfg["kind"] == "arbiter_anchored"
-    mdp, d = model.mdp, model.d
-    queries = runs.training_queries(ROOT / "splits", cfg["env"])
-    metrics = pd.read_parquet(run / "metrics.parquet")
-    rng = stream_rng("val", cfg["seed"])  # the draws of the gate check
-    count = cfg["gate_specs"] or len(queries)
-    picked = rng.choice(len(queries), min(count, len(queries)), replace=False)
-    omegas = draw_preferences(rng, len(picked), model.gain, model.config.gain_fraction)
-    if not np.array_equal(picked, metrics.spec.to_numpy()):
-        raise RuntimeError("the gate specifications could not be reproduced")
+def members(sets, d):
+    """One row per basis subset: which tasks it holds."""
+    return np.array([[i in S for i in range(d)] for S in sets], bool).reshape(len(sets), d)
 
-    sets = model.basis if is_moment else []
-    sizes = np.array([len(S) for S in sets])
-    member = np.array([[i in S for i in range(d)] for S in sets], bool).reshape(len(sets), d)
-    sums: dict[tuple, np.ndarray] = {}
-    residuals = []
 
-    def add(kind, size, steps, weight, truth, estimate, gain_only):
+def terminal_values(F, member, slack):
+    """Moments of the basis, then the rule, at the end of an episode."""
+    fails = failed(slack)
+    moments = np.all(fails[:, None, :] | ~member[None], axis=2)
+    return np.column_stack([moments, F.evaluate(fails.astype(int))[:, None]]).astype(float)
+
+
+class Groups:
+    """Weighted error sums by (kind, size, steps to go, probability bin, preference)."""
+
+    def __init__(self) -> None:
+        self.sums: dict[tuple, np.ndarray] = {}
+        self.residuals: list[tuple] = []
+
+    def add(self, kind, size, steps, weight, truth, estimate, gain_only):
         bins = bin_of(truth)
         error = estimate - truth
         for b in np.unique(bins):
@@ -135,69 +135,83 @@ def main(run: Path) -> None:
                 (weight * error)[at].sum(),
                 (weight * truth)[at].sum(),
             ]
-            sums[key] = sums.get(key, np.zeros(4)) + row
+            self.sums[key] = self.sums.get(key, np.zeros(4)) + row
 
+    def table(self) -> pd.DataFrame:
+        columns = ["kind", "size", "steps_to_go", "bin", "gain_only"]
+        columns += ["weight", "abs_error", "signed_error", "truth"]
+        return pd.DataFrame([(*k, *v) for k, v in self.sums.items()], columns=columns)
+
+    def residual_table(self) -> pd.DataFrame:
+        columns = ["spec", "t", "size", "output", "xi", "sup_error", "mean_error"]
+        return pd.DataFrame(self.residuals, columns=columns)
+
+
+def compare(model, sets, spec, omega, query, layers, exact, gain_only, groups):
+    """Add one specification's errors to `groups`; return (exact, estimated) initial risk.
+
+    `exact` has the moments of `sets` and then the rule; `sets` is empty for a query critic.
+    """
+    mdp, d = model.mdp, model.d
+    member, sizes = members(sets, d), np.array([len(S) for S in sets])
+    columns = slice(0, len(sets)) if sets else slice(-1, None)
+    own = [values[:, columns] for values in exact]
+    outputs = [critic(model, omega, query, L, t) for t, L in enumerate(layers)]
+    states = [np.einsum("sa,sam->sm", L["probs"], q) for L, q in zip(layers, outputs, strict=True)]
+
+    def terminal(slack):
+        return terminal_values(query.F, member, slack)[:, columns]
+
+    _, targets = backward(layers, terminal, model.n_actions, states)
+    alpha = np.array([mobius(query.F, d).get(S, 0) for S in sets], float)
+    order = len(query.F.variables())
+    for t, L in enumerate(layers):
+        steps = mdp.horizon - t
+        w = L["mass"] / L["mass"].sum()
+        rule = states[t] @ alpha if sets else states[t][:, 0]
+        groups.add("rule", order, steps, w, exact[t][:, -1], np.clip(rule, 0, 1), gain_only)
+        for size in np.unique(sizes):
+            cols = np.flatnonzero(sizes == size)
+            weight = np.repeat(w, len(cols)) / len(cols)
+            truth, estimate = exact[t][:, cols].ravel(), states[t][:, cols].ravel()
+            groups.add("moment", size, steps, weight, truth, estimate, gain_only)
+        xi = np.abs(outputs[t] - targets[t]).max(axis=(0, 1))  # sup over (x, a)
+        deviation = np.abs(states[t] - own[t])
+        for m in range(len(xi)):
+            size = int(sizes[m]) if sets else order
+            worst, mean = float(deviation[:, m].max()), float((w * deviation[:, m]).sum())
+            groups.residuals.append((int(spec), t, size, m, xi[m], worst, mean))
+    start = layers[0]["mass"]
+    first = start @ states[0]
+    estimate = first @ alpha if sets else first[0]
+    return float(start @ exact[0][:, -1]), float(np.clip(estimate, 0, 1))
+
+
+def main(run: Path) -> None:
+    cfg, model = runs.load_run(run, ROOT / "splits")
+    sets = model.basis if cfg["kind"] == "arbiter_anchored" else []
+    mdp, d = model.mdp, model.d
+    queries = runs.training_queries(ROOT / "splits", cfg["env"])
+    metrics = pd.read_parquet(run / "metrics.parquet")
+    rng = stream_rng("val", cfg["seed"])  # the draws of the gate check
+    count = cfg["gate_specs"] or len(queries)
+    picked = rng.choice(len(queries), min(count, len(queries)), replace=False)
+    omegas = draw_preferences(rng, len(picked), model.gain, model.config.gain_fraction)
+    if not np.array_equal(picked, metrics.spec.to_numpy()):
+        raise RuntimeError("the gate specifications could not be reproduced")
+
+    groups, member = Groups(), members(sets, d)
     for number, (spec, omega) in enumerate(zip(picked, omegas, strict=True)):
         query = queries[spec]
-        order = len(query.F.variables())
         layers = reachable(mdp, model.batch_policy(omega, query), np.array(query.b, float))
-        outputs = [critic(model, omega, query, L, t) for t, L in enumerate(layers)]
-        states = [
-            np.einsum("sa,sam->sm", L["probs"], q) for L, q in zip(layers, outputs, strict=True)
-        ]
 
-        def terminal(slack, query=query):
-            fails = failed(slack)
-            rule = query.F.evaluate(fails.astype(int))[:, None]
-            moments = np.all(fails[:, None, :] | ~member[None], axis=2)
-            return np.column_stack([moments, rule]).astype(float)
+        def terminal(slack, F=query.F):
+            return terminal_values(F, member, slack)
 
         exact, _ = backward(layers, terminal, model.n_actions)
-        if is_moment:
-            alpha = np.array([mobius(query.F, d).get(S, 0) for S in sets], float)
-
-        def terminal_own(slack, query=query):
-            values = terminal(slack, query)
-            return values[:, :-1] if is_moment else values[:, -1:]
-
-        _, targets = backward(layers, terminal_own, model.n_actions, states)
         gain_only = bool(np.array_equal(omega, model.gain))
-        for t, L in enumerate(layers):
-            steps = mdp.horizon - t
-            w = L["mass"] / L["mass"].sum()
-            rule_estimate = states[t] @ alpha if is_moment else states[t][:, 0]
-            add("rule", order, steps, w, exact[t][:, -1], np.clip(rule_estimate, 0, 1), gain_only)
-            if is_moment:
-                for size in np.unique(sizes):
-                    cols = np.flatnonzero(sizes == size)
-                    add(
-                        "moment",
-                        size,
-                        steps,
-                        np.repeat(w, len(cols)) / len(cols),
-                        exact[t][:, cols].ravel(),
-                        states[t][:, cols].ravel(),
-                        gain_only,
-                    )
-            xi = np.abs(outputs[t] - targets[t]).max(axis=(0, 1))  # sup over (x, a)
-            deviation = np.abs(states[t] - (exact[t][:, :-1] if is_moment else exact[t][:, -1:]))
-            for m in range(len(xi)):
-                residuals.append(
-                    (
-                        int(spec),
-                        t,
-                        int(sizes[m]) if is_moment else order,
-                        m,
-                        xi[m],
-                        float(deviation[:, m].max()),
-                        float((w * deviation[:, m]).sum()),
-                    )
-                )
+        risk, estimate = compare(model, sets, spec, omega, query, layers, exact, gain_only, groups)
         # The rule's risk at the start must reproduce what the training run recorded.
-        start = layers[0]["mass"]
-        risk = float(start @ exact[0][:, -1])
-        estimate = start @ states[0]
-        estimate = float(np.clip(estimate @ alpha if is_moment else estimate[0], 0, 1))
         recorded = metrics.iloc[number]
         if abs(risk - recorded.risk_exact) > 1e-6 or abs(estimate - recorded.risk_estimate) > 1e-4:
             raise RuntimeError(f"spec {spec}: {risk} / {estimate} differ from the run record")
@@ -205,28 +219,9 @@ def main(run: Path) -> None:
             print(f"{run.name}: {number + 1}/{len(picked)}", flush=True)
 
     tag = f"{cfg['method']}_s{cfg['seed']}"
-    table = pd.DataFrame(
-        [(*key, *value) for key, value in sums.items()],
-        columns=[
-            "kind",
-            "size",
-            "steps_to_go",
-            "bin",
-            "gain_only",
-            "weight",
-            "abs_error",
-            "signed_error",
-            "truth",
-        ],
-    )
-    table.assign(run=run.name, seed=cfg["seed"], method=cfg["method"]).to_parquet(
-        OUT / f"critic_{tag}.parquet"
-    )
-    pd.DataFrame(
-        residuals, columns=["spec", "t", "size", "output", "xi", "sup_error", "mean_error"]
-    ).assign(run=run.name, seed=cfg["seed"], method=cfg["method"]).to_parquet(
-        OUT / f"residuals_{tag}.parquet"
-    )
+    labels = {"run": run.name, "seed": cfg["seed"], "method": cfg["method"]}
+    groups.table().assign(**labels).to_parquet(OUT / f"critic_{tag}.parquet")
+    groups.residual_table().assign(**labels).to_parquet(OUT / f"residuals_{tag}.parquet")
     print(f"{run.name}: done", flush=True)
 
 

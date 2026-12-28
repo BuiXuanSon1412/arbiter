@@ -180,6 +180,24 @@ Next, approved: task B2 (shared-data critic comparison, at most 5 h wall clock, 
 save dataset, fixed policy, seeds, configs; checkpoint), the B3 checks, the B4 protocol (do not
 run it). Stop and report after that.
 
+### Running task B2
+
+`scripts/shared_data_critics.py`: frozen actor of the ARBITER seed-0 run, one dataset of 1e6
+transitions, both critics on identical minibatches, errors on the same states. Time it first:
+
+    export OMP_NUM_THREADS=1 PYTHONPATH=.
+    .venv/bin/python scripts/shared_data_critics.py --benchmark 200 --device cpu
+    .venv/bin/python scripts/shared_data_critics.py --benchmark 200 --device cuda
+    .venv/bin/python scripts/shared_data_critics.py --device <the faster one>
+
+Three seeds, stops training at the 5-hour limit, resumes from checkpoints when run again.
+Output in `results/m3_diagnosis/b2/`, tables in `b2_tables.md`; `dataset.npz` is git-ignored.
+Add seeds 3 and 4 (`--seeds 0 1 2 3 4`) only if the report says the gap is not clear. The user's
+rule: at most 5 hours in total; the script counts the time in `seconds.json`.
+
+On the old CPU (4 cores) the projection was about 2.5 hours. After B2: the B3 checks on
+`residuals_*.parquet`, the B4 protocol (write, do not run), add both to `REPORT.md`, stop.
+
 ## Before leaving this machine
 
 - Commit everything, including `CLAUDE.md` if the next machine should have the project rules.

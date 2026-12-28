@@ -235,7 +235,7 @@ class NeuralArbiter:
                 encoder2, moments2, utility2 = self._target
                 embedding2 = encoder2(F, self._tensor(slack2))
                 x2 = self._features(s2, slack2, t + 1, omega, embedding2, delta)
-                pi2 = torch.softmax(self.actor(x2), dim=1)
+                pi2 = self._next_probs(F, s2, slack2, t + 1, omega, delta, x2)
                 # Heads are averaged for targets: decoding is not monotone in each moment.
                 m2 = torch.sigmoid(moments2(x2)).mean(0)
                 m2 = torch.einsum("ba,bam->bm", pi2, m2)
@@ -256,6 +256,10 @@ class NeuralArbiter:
             pairs = zip(self._target.parameters(), self._live.parameters(), strict=True)
             for target, live in pairs:
                 target.lerp_(live, cfg.target_rate)
+
+    def _next_probs(self, F, s2, slack2, t2, omega, delta, x2) -> torch.Tensor:
+        """Policy at the next augmented states, whose critic features are `x2`."""
+        return torch.softmax(self.actor(x2), dim=1)
 
     def _update_actor_and_multiplier(self, parts) -> None:
         actor_loss, multiplier_loss = 0.0, 0.0

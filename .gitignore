@@ -13,3 +13,5 @@ build/
 results/**/checkpoint.pt
 results/**/checkpoint.tmp
 results/*.pid
+results/**/dataset.npz
+results/**/dataset.tmp.npz
