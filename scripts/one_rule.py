@@ -13,8 +13,13 @@ Fixed before any run:
   the best return within it;
 - a method can learn a single rule if at least 2 of 3 seeds succeed on at least 3 of 4 rules.
 
-python scripts/one_rule.py --benchmark 200    # projected time, trains nothing to keep
-python scripts/one_rule.py --workers 8        # run; the same command resumes
+Variant "less-random", chosen after the as-trained runs failed and scripts/soft_policy_check.py
+traced that to the forced randomness: no logit penalty, and the entropy bonus fades linearly to
+zero over training. Rules, seeds and the pass mark are unchanged. The second table, mixing the
+policies of one run's checkpoints, was added for this variant and is not part of the pass mark.
+
+python scripts/one_rule.py --variant less-random --benchmark 200   # projected time only
+python scripts/one_rule.py --variant less-random --workers 8       # run; same command resumes
 """
 
 import argparse
@@ -30,6 +35,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import torch  # noqa: E402
 import yaml  # noqa: E402
+from scipy.optimize import linprog  # noqa: E402
 
 from arbiter.algo.neural import NeuralArbiter, NeuralConfig  # noqa: E402
 from arbiter.baselines.query_critic import QueryCritic  # noqa: E402
@@ -42,7 +48,12 @@ from arbiter.eval.runs import (  # noqa: E402
     true_risk,
 )
 
-OUT = ROOT / "results" / "m3_diagnosis" / "one_rule"
+RESULTS = ROOT / "results" / "m3_diagnosis"
+# NeuralConfig overrides and the result folder of each variant.
+VARIANTS = {
+    "as-trained": ({}, "one_rule"),
+    "less-random": ({"logit_penalty": 0.0, "final_temperature": 0.0}, "one_rule_less_random"),
+}
 METHODS = ("arbiter_anchored", "query_critic")
 SHAPES = ("single", "and", "or", "three tasks")
 ITERATIONS = 20_000  # as in the M3 runs
@@ -97,11 +108,12 @@ def choose_rules(env):
     return chosen
 
 
-def build(method, query, seed, device):
+def build(method, query, seed, device, variant="as-trained"):
     """The M3 model for one rule, with every training specification fixed to it."""
     cfg, env = environment(method)
     mdp, n = make_mdp(env), env["n_tasks"]
-    config = NeuralConfig(**{**(cfg.get("config") or {}), "device": device, "gain_fraction": 1.0})
+    overrides = {"device": device, "gain_fraction": 1.0, **VARIANTS[variant][0]}
+    config = NeuralConfig(**{**(cfg.get("config") or {}), **overrides})
     kwargs = {"thresholds": env["thresholds"], "seed": seed, "config": config}
     if cfg["kind"] == "query_critic":
         model = QueryCritic(mdp, [query], **kwargs)
@@ -153,7 +165,7 @@ def run_job(job):
     if final.exists():
         return name
     torch.set_num_threads(1)
-    model = build(method, query, seed, args.device)
+    model = build(method, query, seed, args.device, args.variant)
     checkpoint, partial = args.out / f"{name}.pt", args.out / f"{name}.partial.parquet"
     rows, done, before = [], 0, 0.0
     if checkpoint.exists():
@@ -183,7 +195,49 @@ def run_job(job):
     return name
 
 
-def report(data, rules, seeds):
+def best_mixture(risk, reward, limit):
+    """(risk, return) of the best per-episode mixture within the limit; None if there is none."""
+    found = linprog(
+        -reward, A_ub=risk[None], b_ub=[limit + TOL], A_eq=np.ones((1, len(risk))), b_eq=[1.0]
+    )
+    if not found.success:
+        return None
+    return float(found.x @ risk), float(found.x @ reward)
+
+
+def mixtures(data, rules):
+    """Table of what mixing the saved policies of one run could reach."""
+    lines = [
+        "",
+        "## Mixing the policies of one run",
+        "",
+        "Each episode uses one of the sampled policies measured during that run. The weights are"
+        " chosen with the exact risks, so this shows what those policies could do together, not"
+        " what a certified selection would achieve. Not part of the pass mark.",
+        "",
+        "| rule | method | keeps the limit | earns 90% of best | share of best (runs that keep) |",
+        "|---|---|---|---|---|",
+    ]
+    for rule, query, best in rules:
+        for method in METHODS:
+            part = data[(data.rule == rule) & (data.method == method) & (data.iteration > 0)]
+            shares, runs = [], 0
+            for _, run in part.groupby("seed"):
+                runs += 1
+                found = best_mixture(
+                    run.risk_sampled.to_numpy(), run.return_sampled.to_numpy(), query.delta
+                )
+                if found:
+                    shares.append(found[1] / best)
+            share = f"{np.mean(shares):.0%}" if shares else "-"
+            won = sum(s >= 0.9 for s in shares)
+            lines.append(
+                f"| {rule} | {method} | {len(shares)} of {runs} | {won} of {runs} | {share} |"
+            )
+    return lines
+
+
+def report(data, rules, seeds, variant):
     last = data[data.iteration == data.iteration.max()].copy()
     last["success"] = (last.risk_sampled <= last.delta + TOL) & (
         last.return_sampled >= 0.9 * last.best_return
@@ -192,7 +246,7 @@ def report(data, rules, seeds):
         "# Training on a single rule",
         "",
         f"Generated by `scripts/one_rule.py`: {int(data.iteration.max())} iterations, "
-        f"{len(seeds)} seeds. Sampled actor, exact evaluation.",
+        f"{len(seeds)} seeds, variant {variant}. Sampled actor, exact evaluation.",
         "Success: keeps the limit and earns at least 90% of the best return within it.",
         "",
         "## Rules",
@@ -221,7 +275,8 @@ def report(data, rules, seeds):
                 f"| {mean.risk_greedy:.3f}, {mean.return_greedy:.2f} "
                 f"| {mean.risk_estimate:.3f} | {mean.multiplier:.2f} |"
             )
-    lines += ["", "## Verdict", ""]
+    lines += mixtures(data, rules)
+    lines += ["", "## Verdict (single final policy)", ""]
     for method, count in passed.items():
         if len(seeds) == 3:
             verdict = "can" if count >= 3 else "cannot"
@@ -238,8 +293,10 @@ def main():
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--benchmark", type=int, metavar="N", help="time N iterations only")
-    parser.add_argument("--out", type=Path, default=OUT)
+    parser.add_argument("--variant", choices=VARIANTS, default="as-trained")
+    parser.add_argument("--out", type=Path, help="default: the variant's folder under results/")
     args = parser.parse_args()
+    args.out = args.out or RESULTS / VARIANTS[args.variant][1]
 
     rules = choose_rules(environment(METHODS[0])[1])
     for rule, q, best in rules:
@@ -250,7 +307,7 @@ def main():
         torch.set_num_threads(1)
         seconds = 0.0
         for method in METHODS:
-            model = build(method, rules[-1][1], 0, args.device)
+            model = build(method, rules[-1][1], 0, args.device, args.variant)
             start = time.time()
             model.train(args.benchmark)
             seconds += time.time() - start
@@ -275,7 +332,9 @@ def main():
             print(f"{count}/{n_jobs} {done.result()} done", flush=True)
     names = [f"{m}_{r.replace(' ', '_')}_s{s}" for m, r, _, _, s, _ in jobs]
     data = pd.concat([pd.read_parquet(args.out / f"{x}.parquet") for x in names])
-    (args.out / "report.md").write_text(report(data, rules, args.seeds), encoding="utf-8")
+    (args.out / "report.md").write_text(
+        report(data, rules, args.seeds, args.variant), encoding="utf-8"
+    )
     print((args.out / "report.md").read_text(encoding="utf-8"))
 
 

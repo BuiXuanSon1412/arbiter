@@ -39,6 +39,7 @@ class NeuralConfig:
     multiplier_rate: float = 1e-4
     target_rate: float = 0.005
     temperature: float = 0.02
+    final_temperature: float | None = None  # linear schedule to this value; None: constant
     logit_penalty: float = 1e-2  # keeps the softmax out of its zero-gradient region
     multiplier_bounds: tuple[float, float] = (-5.0, 50.0)  # range of g
     final_rate_fraction: float = 0.1  # linear decay of critic and actor rates
@@ -104,6 +105,7 @@ class NeuralArbiter:
         self._gain = gain / max(gain.sum(), 1.0)
         self.rng = stream_rng("train", seed)
         torch.manual_seed(seed)
+        self._temperature = self.config.temperature
 
         inputs = self.n_states + self.d + 1 + self.d + cfg.embed + 1
         self.encoder = SpecEncoder(self.d, cfg.embed)
@@ -284,7 +286,7 @@ class NeuralArbiter:
             log_pi = torch.log_softmax(logits, dim=1)
             # Dividing by 1 + lambda keeps the step size stable when the multiplier is large.
             weight = lam.detach()[:, None]
-            objective = (gain - weight * risk) / (1 + weight) - self.config.temperature * log_pi
+            objective = (gain - weight * risk) / (1 + weight) - self._temperature * log_pi
             actor_loss = actor_loss - (log_pi.exp() * objective).sum(1).mean()
             actor_loss = actor_loss + self.config.logit_penalty * logits.pow(2).mean()
             # Step g directly by U - delta, as in the tabular version: going through the
@@ -310,10 +312,16 @@ class NeuralArbiter:
     ) -> None:
         """Run steps `start` to `iterations`, decaying the rates linearly over the whole run.
 
+        The temperature moves linearly to `final_temperature`, if one is set.
+
         `checkpoint(done)` is called after every `every` steps, except the last.
         """
         for i in range(start, iterations):
             fraction = 1 - (1 - self.config.final_rate_fraction) * i / iterations
+            end = self.config.final_temperature
+            if end is not None:
+                first = self.config.temperature
+                self._temperature = first + (end - first) * i / iterations
             for optimizer in (self.critic_optimizer, self.actor_optimizer):
                 optimizer.param_groups[0]["lr"] = self.config.rate * fraction
             self._collect()
