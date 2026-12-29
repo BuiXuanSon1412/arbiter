@@ -4,9 +4,10 @@ import itertools
 
 import numpy as np
 import pytest
+from scipy.optimize import linprog
 
 from arbiter.envs.corr_mdp import corr_mdp
-from arbiter.eval.optimum import min_failure_probability
+from arbiter.eval.optimum import max_return_within, min_failure_probability
 from arbiter.eval.rollout import exact_return_law
 from arbiter.logic.formula import And, Atom, KofN, Or, cube_points
 
@@ -66,3 +67,36 @@ def test_several_queries_at_once_agree_with_one_at_a_time():
         assert together[k] == pytest.approx(
             min_failure_probability(mdp, tables[k : k + 1], b[k : k + 1])[0]
         )
+
+
+@pytest.mark.parametrize("delta", [0.05, 0.2, 0.4, 0.99])
+def test_best_return_within_a_limit_matches_brute_force(delta):
+    mdp = corr_mdp(0.5, 0.5, horizon=2, n_tasks=1).arrays()
+    F, b = Atom(0), (0.5, 99.0)
+    risks, gains = [], []
+    for first in itertools.product(range(3), repeat=2):
+        for second in itertools.product(range(3), repeat=4):
+
+            def policy(t, states, slack, first=first, second=second):
+                done = np.round(b[0] - slack[:, 0]).astype(int)
+                a = [
+                    first[s] if t == 0 else second[2 * s + c]
+                    for s, c in zip(states, done, strict=True)
+                ]
+                return np.eye(3)[a]
+
+            Z, p = exact_return_law(mdp, policy, np.array(b))
+            risks.append(float(p @ (Z[:, 0] <= b[0])))
+            gains.append(float(p @ Z[:, 1]))
+    mix = linprog(
+        -np.array(gains),
+        A_ub=[risks],
+        b_ub=[delta],
+        A_eq=[np.ones(len(gains))],
+        b_eq=[1.0],
+    )
+    value = max_return_within(mdp, _table(F, 1)[None], np.array([b[:1]]), np.array([delta]))[0]
+    if not mix.success:
+        assert np.isnan(value)
+    else:
+        assert value == pytest.approx(-mix.fun)
