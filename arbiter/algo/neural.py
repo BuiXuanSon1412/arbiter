@@ -43,8 +43,14 @@ class NeuralConfig:
     logit_penalty: float = 1e-2  # keeps the softmax out of its zero-gradient region
     multiplier_bounds: tuple[float, float] = (-5.0, 50.0)  # range of g
     final_rate_fraction: float = 0.1  # linear decay of critic and actor rates
+    rule_loss: float = 0.0  # weight of the extra loss on the decoded risk of the batch's formula
     gain_fraction: float = 0.5  # share of gain-only preferences, the rest Dirichlet(1)
     device: str = "cpu"  # networks and batches; simulation and replay stay in NumPy
+
+
+def rule_loss(moments: torch.Tensor, target: torch.Tensor, alpha: torch.Tensor) -> torch.Tensor:
+    """Squared error of the decoded risk. moments (heads, B, M), target (B, M), alpha (1, M)."""
+    return ((moments @ alpha[0]) - (target @ alpha[0])).pow(2).mean()
 
 
 class _Replay:
@@ -106,6 +112,7 @@ class NeuralArbiter:
         self.rng = stream_rng("train", seed)
         torch.manual_seed(seed)
         self._temperature = self.config.temperature
+        self.stats: dict[str, float] = {}  # of the last update, for the run record
 
         inputs = self.n_states + self.d + 1 + self.d + cfg.embed + 1
         self.encoder = SpecEncoder(self.d, cfg.embed)
@@ -216,6 +223,7 @@ class NeuralArbiter:
         cfg, mdp = self.config, self.mdp
         size = cfg.batch_size // cfg.formulas_per_batch
         critic_loss, parts = 0.0, []
+        decoded = 0.0
         for _ in range(cfg.formulas_per_batch):
             F = self.formulas[self.rng.integers(len(self.formulas))]
             index = self.rng.integers(self.replay.size, size=size)
@@ -248,8 +256,15 @@ class NeuralArbiter:
 
             bce = nn.functional.binary_cross_entropy_with_logits(logits, m_target.expand_as(logits))
             critic_loss = critic_loss + bce + nn.functional.mse_loss(q, q_target)
+            if cfg.rule_loss and self._decodes(F):
+                term = rule_loss(torch.sigmoid(logits), m_target, self._coefficients(F))
+                critic_loss = critic_loss + cfg.rule_loss * term
+                decoded += float(term.detach())
             parts.append((F, x.detach(), omega, b, delta))
 
+        self.stats["critic_loss"] = float(critic_loss.detach()) / cfg.formulas_per_batch
+        if cfg.rule_loss:
+            self.stats["rule_loss"] = decoded / cfg.formulas_per_batch
         self.critic_optimizer.zero_grad()
         (critic_loss / cfg.formulas_per_batch).backward()
         self.critic_optimizer.step()
@@ -265,6 +280,7 @@ class NeuralArbiter:
 
     def _update_actor_and_multiplier(self, parts) -> None:
         actor_loss, multiplier_loss = 0.0, 0.0
+        entropy, multiplier = 0.0, 0.0
         for F, x, omega, b, delta in parts:
             size = len(delta)
             with torch.no_grad():
@@ -288,6 +304,8 @@ class NeuralArbiter:
             weight = lam.detach()[:, None]
             objective = (gain - weight * risk) / (1 + weight) - self._temperature * log_pi
             actor_loss = actor_loss - (log_pi.exp() * objective).sum(1).mean()
+            entropy -= float((log_pi.detach().exp() * log_pi.detach()).sum(1).mean())
+            multiplier += float(lam.detach().mean())
             actor_loss = actor_loss + self.config.logit_penalty * logits.pow(2).mean()
             # Step g directly by U - delta, as in the tabular version: going through the
             # softplus derivative would freeze lambda once g is very negative.
@@ -295,6 +313,8 @@ class NeuralArbiter:
             excess = risk0 - self._tensor(delta)
             blocked = ((g.detach() <= low) & (excess < 0)) | ((g.detach() >= high) & (excess > 0))
             multiplier_loss = multiplier_loss - (g * excess.masked_fill(blocked, 0.0)).mean()
+        self.stats["entropy"] = entropy / len(parts)
+        self.stats["multiplier"] = multiplier / len(parts)
         self.actor_optimizer.zero_grad()
         (actor_loss / len(parts)).backward()
         self.actor_optimizer.step()
@@ -309,12 +329,14 @@ class NeuralArbiter:
         start: int = 0,
         every: int | None = None,
         checkpoint: Callable[[int], None] | None = None,
+        observe: Callable[[dict[str, float]], None] | None = None,
     ) -> None:
         """Run steps `start` to `iterations`, decaying the rates linearly over the whole run.
 
         The temperature moves linearly to `final_temperature`, if one is set.
 
         `checkpoint(done)` is called after every `every` steps, except the last.
+        `observe(stats)` is called after every step.
         """
         for i in range(start, iterations):
             fraction = 1 - (1 - self.config.final_rate_fraction) * i / iterations
@@ -326,6 +348,8 @@ class NeuralArbiter:
                 optimizer.param_groups[0]["lr"] = self.config.rate * fraction
             self._collect()
             self._update()
+            if observe:
+                observe(self.stats)
             done = i + 1
             if checkpoint and every and done % every == 0 and done < iterations:
                 checkpoint(done)

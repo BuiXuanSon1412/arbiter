@@ -89,3 +89,46 @@ def test_baseline_bases_run_through_certification_and_evaluation(method, tmp_pat
     runs.build_library(run, ROOT / "splits", episodes=200, order=None, zeta=0.05)
     table = runs.evaluate(run, ROOT / "splits", phase="val")
     assert set(table[table["mode"] == "certified"].method) == {method, "return_bank"}
+
+
+def test_training_records_its_progress_and_keeps_snapshots(tmp_path):
+    settings = ["iterations=5", "checkpoint_every=1", "gate_specs=2", "config.hidden=16"]
+    cfg = runs.load_config(ROOT / "configs", ["env=parity", "method=query_critic", *settings])
+    run = runs.train(cfg, ROOT / "splits", tmp_path)
+
+    history = pd.read_parquet(run / "history.parquet")
+    assert list(history.iteration) == [1, 2, 3, 4, 5]
+    columns = ["critic_loss", "entropy", "multiplier", "risk_error", "excess", "return_gain"]
+    assert np.isfinite(history[columns].to_numpy()).all()
+    # A snapshot every second checkpoint, and always the final policy.
+    assert sorted(p.name for p in (run / "snapshots").iterdir()) == [
+        "000002.pt",
+        "000004.pt",
+        "000005.pt",
+    ]
+
+
+def test_snapshot_library_spreads_policies_over_the_saved_weights(tmp_path):
+    settings = ["iterations=6", "checkpoint_every=1", "gate_specs=2", "config.hidden=16"]
+    cfg = runs.load_config(
+        ROOT / "configs",
+        ["env=parity", "method=query_critic", "library_size=4", *settings],
+    )
+    run = runs.train(cfg, ROOT / "splits", tmp_path)
+    runs.build_library(run, ROOT / "splits", episodes=200, order=None, zeta=0.05)
+    final = np.load(run / "library.npz")
+    runs.build_library(run, ROOT / "splits", episodes=200, order=None, zeta=0.05, snapshots=True)
+    spread = np.load(run / "library_snapshots.npz")
+
+    # Same specifications; only the weights differ.
+    assert np.array_equal(spread["index"], final["index"])
+    assert np.array_equal(spread["omegas"], final["omegas"])
+    assert list(spread["snapshot"]) == [2, 2, 4, 6]  # evenly over 2, 4, 6
+    assert "snapshot" not in final.files
+
+    table = runs.evaluate(run, ROOT / "splits", phase="val", snapshots=True)
+    assert (run / "eval_val_snapshots.parquet").exists()
+    assert not (run / "eval_val.parquet").exists()
+    assert set(table["mode"]) == {"certified"}
+    with pytest.raises(ValueError):
+        runs.evaluate(run, ROOT / "splits", phase="test", snapshots=True)

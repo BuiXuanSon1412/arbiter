@@ -12,6 +12,7 @@ build/
 *.out
 results/**/checkpoint.pt
 results/**/checkpoint.tmp
+results/**/snapshots/
 results/*.pid
 results/**/dataset.npz
 results/**/dataset.tmp.npz

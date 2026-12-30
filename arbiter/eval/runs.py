@@ -1,7 +1,11 @@
 """Run records: training, the certification library and evaluation (README sections 3, 10).
 
-A run folder holds config.yaml, metrics.parquet, git_sha.txt, env.txt, model.pt and, once
-built, library.npz and eval_<phase>.parquet.
+A run folder holds config.yaml, metrics.parquet, history.parquet, git_sha.txt, env.txt,
+model.pt, snapshots/ and, once built, library.npz and eval_<phase>.parquet.
+
+history.parquet has one row per checkpoint: losses averaged since the previous one, and exact
+progress on a few fixed training specifications. snapshots/ keeps the weights at every second
+checkpoint and at the end.
 """
 
 from __future__ import annotations
@@ -41,6 +45,7 @@ from arbiter.risk.features import TIE_TOL
 Config = dict[str, Any]
 EVAL_PHASES = ("val", "test", "probe")
 SOURCES = ("arbiter", "scripts", "configs", "splits")
+PROGRESS_SPECS = 10  # training specifications followed during training
 
 
 def load_config(directory: Path, arguments: Sequence[str]) -> Config:
@@ -180,6 +185,20 @@ def save_checkpoint(path: Path, model: NeuralArbiter, done: int, seconds: float)
     partial.replace(path)
 
 
+def _progress(model: NeuralArbiter, queries: list[Query]) -> dict[str, float]:
+    """Gain-only behaviour on evenly spaced training specifications; draws no random numbers."""
+    index = np.linspace(0, len(queries) - 1, min(PROGRESS_SPECS, len(queries))).astype(int)
+    gain, rows = model.gain, []
+    for i in index:
+        query = queries[i]
+        law = exact_return_law(model.mdp, model.batch_policy(gain, query), np.array(query.b))
+        risk = true_risk(law, query)
+        error = abs(model.initial_risk(gain, query) - risk)
+        rows.append((error, max(risk - query.delta, 0.0), float(law[1] @ (law[0] @ gain))))
+    names = ("risk_error", "excess", "return_gain")
+    return dict(zip(names, np.mean(rows, axis=0).tolist(), strict=True))
+
+
 def find_run(cfg: Config, results: Path) -> Path | None:
     """The newest run folder with this environment, method and seed, if any."""
     pattern = f"{cfg['env']['name']}_{cfg['method']}_s{cfg['seed']}_*"
@@ -211,17 +230,43 @@ def train(cfg: Config, splits: Path, results: Path, *, resume: Path | None = Non
         model.load_training_state(saved["model"])
         done, before = saved["done"], saved["seconds"]
     _snapshot(run, f"source_from_{done}.tar.gz" if done else "source.tar.gz")
+    queries = training_queries(splits, cfg["env"])
+    history, window = [], []
+    if done and (run / "history.parquet").exists():
+        kept = pd.read_parquet(run / "history.parquet").query("iteration <= @done")
+        history = kept.to_dict("records")
+    (run / "snapshots").mkdir(exist_ok=True)
+
+    def record(iteration: int) -> None:
+        losses = pd.DataFrame(window).mean().to_dict()
+        history.append({"iteration": iteration} | losses | _progress(model, queries))
+        window.clear()
+        pd.DataFrame(history).to_parquet(run / "history.parquet")
+
+    def snapshot(iteration: int) -> None:
+        torch.save(model.state(), run / "snapshots" / f"{iteration:06d}.pt")
+
     start = time.time()
+
+    def at_checkpoint(n: int) -> None:
+        record(n)
+        if n % (2 * cfg["checkpoint_every"]) == 0:
+            snapshot(n)
+        save_checkpoint(checkpoint, model, n, before + time.time() - start)
+
     model.train(
         cfg["iterations"],
         start=done,
         every=cfg["checkpoint_every"],
-        checkpoint=lambda n: save_checkpoint(checkpoint, model, n, before + time.time() - start),
+        checkpoint=at_checkpoint,
+        observe=lambda stats: window.append(dict(stats)),
     )
     seconds = before + time.time() - start
     torch.save(model.state(), run / "model.pt")
+    if window:
+        record(cfg["iterations"])
+        snapshot(cfg["iterations"])
 
-    queries = training_queries(splits, cfg["env"])
     rng = stream_rng("val", cfg["seed"])
     count = cfg["gate_specs"] or len(queries)
     picked = rng.choice(len(queries), min(count, len(queries)), replace=False)
@@ -260,19 +305,56 @@ def load_run(run: Path, splits: Path) -> tuple[Config, NeuralArbiter]:
 
 
 def _library_policies(
-    model: NeuralArbiter, queries: list[Query], omegas: np.ndarray, index: np.ndarray
+    run: Path,
+    model: NeuralArbiter,
+    queries: list[Query],
+    omegas: np.ndarray,
+    index: np.ndarray,
+    snapshot: np.ndarray | None = None,
 ) -> list[tuple[BatchPolicy, np.ndarray]]:
-    """Frozen greedy policies, each fixing one training specification."""
-    return [
+    """Frozen greedy policies, each fixing one training specification.
+
+    `snapshot` names, per policy, the saved iteration its weights come from; without it
+    every policy uses the model's own weights.
+    """
+    policies = [
         (model.batch_policy(om, queries[i], greedy=True), np.array(queries[i].b))
         for om, i in zip(omegas, index, strict=True)
+    ]
+    if snapshot is None:
+        return policies
+    device = model.config.device
+    weights = {
+        n: torch.load(Path(run) / "snapshots" / f"{n:06d}.pt", map_location=device)
+        for n in set(snapshot.tolist())
+    }
+
+    def frozen(policy: BatchPolicy, state: dict) -> BatchPolicy:
+        def call(t: int, states: np.ndarray, slack: np.ndarray) -> np.ndarray:
+            model.load_state(state)
+            return policy(t, states, slack)
+
+        return call
+
+    return [
+        (frozen(pi, weights[n]), b) for (pi, b), n in zip(policies, snapshot.tolist(), strict=True)
     ]
 
 
 def build_library(
-    run: Path, splits: Path, *, episodes: int, order: int | None, zeta: float
+    run: Path,
+    splits: Path,
+    *,
+    episodes: int,
+    order: int | None,
+    zeta: float,
+    snapshots: bool = False,
 ) -> None:
-    """`order` defaults to the largest subset of the run's basis (3 for the query critic)."""
+    """`order` defaults to the largest subset of the run's basis (3 for the query critic).
+
+    With `snapshots`, the same specifications are spread evenly, in order, over the run's
+    saved weights and written to library_snapshots.npz.
+    """
     cfg, model = load_run(run, splits)
     if order is None:
         order = max(len(S) for S in model.basis) or 3
@@ -282,36 +364,54 @@ def build_library(
         len(queries), cfg["library_size"], replace=cfg["library_size"] > len(queries)
     )
     omegas = draw_preferences(rng, len(index), model.gain, model.config.gain_fraction)
-    policies = _library_policies(model, queries, omegas, index)
+    extra = {}
+    if snapshots:
+        saved = sorted(int(p.stem) for p in (Path(run) / "snapshots").glob("*.pt"))
+        if not saved:
+            raise ValueError(f"{run} has no snapshots")
+        extra["snapshot"] = np.array(saved)[np.arange(len(index)) * len(saved) // len(index)]
+    policies = _library_policies(run, model, queries, omegas, index, extra.get("snapshot"))
     returns = sample_library(model.mdp, policies, episodes, seed=cfg["seed"])
     np.savez_compressed(
-        Path(run) / "library.npz",
+        Path(run) / ("library_snapshots.npz" if snapshots else "library.npz"),
         returns=np.stack(returns),
         omegas=omegas,
         index=index,
         order=order,
         zeta=zeta,
+        **extra,
     )
 
 
 # ----- evaluation -----
 
 
-def evaluate(run: Path, splits: Path, *, phase: str) -> pd.DataFrame:
-    """Certified and direct mode on one split, with exact ground truth."""
+def evaluate(run: Path, splits: Path, *, phase: str, snapshots: bool = False) -> pd.DataFrame:
+    """Certified and direct mode on one split, with exact ground truth.
+
+    With `snapshots`, certified mode only, on the snapshot library, never on test.
+    """
     if phase not in EVAL_PHASES:
         raise ValueError(f"evaluation phase must be one of {EVAL_PHASES}")
-    output = Path(run) / f"eval_{phase}.parquet"
+    if snapshots and phase == "test":
+        raise ValueError("the snapshot library is for validation and probe only")
+    suffix = "_snapshots" if snapshots else ""
+    output = Path(run) / f"eval_{phase}{suffix}.parquet"
     if phase == "test" and output.exists():
         raise ValueError("this run has already been evaluated on the test split")
     cfg, model = load_run(run, splits)
     env, n = cfg["env"], cfg["env"]["n_tasks"]
     entries = split_queries(splits, phase, "test" if phase == "test" else "val", env)
 
-    library = np.load(Path(run) / "library.npz")
+    library = np.load(Path(run) / f"library{suffix}.npz")
     returns, order, zeta = list(library["returns"]), int(library["order"]), float(library["zeta"])
     policies = _library_policies(
-        model, training_queries(splits, env), library["omegas"], library["index"]
+        run,
+        model,
+        training_queries(splits, env),
+        library["omegas"],
+        library["index"],
+        library["snapshot"] if snapshots else None,
     )
     laws = [exact_return_law(model.mdp, pi, b) for pi, b in policies]
 
@@ -360,7 +460,7 @@ def evaluate(run: Path, splits: Path, *, phase: str) -> pd.DataFrame:
                     "excess": max(float(excess), 0.0),
                 }
             )
-        if len(queries) != 1:
+        if snapshots or len(queries) != 1:
             continue  # the actor is conditioned on a single query
         query = queries[0]
         for greedy in (False, True):
