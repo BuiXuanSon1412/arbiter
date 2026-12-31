@@ -30,6 +30,8 @@ from arbiter.algo.library import bank_from_returns, sample_library
 from arbiter.algo.neural import NeuralArbiter, NeuralConfig
 from arbiter.algo.preferences import draw_preferences
 from arbiter.baselines.fixed_basis import random_basis
+from arbiter.baselines.joint_mmd import JointMMD
+from arbiter.baselines.marginal_iqn import MarginalIQN
 from arbiter.baselines.query_critic import QueryCritic
 from arbiter.baselines.return_bank import ReturnBank, monotone_query_count
 from arbiter.envs.corr_mdp import corr_mdp
@@ -102,6 +104,10 @@ def build_model(cfg: Config, splits: Path) -> NeuralArbiter:
     mdp, queries = make_mdp(cfg["env"]), training_queries(splits, cfg["env"])
     if cfg["kind"] == "query_critic":
         return QueryCritic(mdp, queries, **kwargs)
+    if cfg["kind"] == "joint_mmd":
+        return JointMMD(mdp, queries, **kwargs)
+    if cfg["kind"] == "marginal_iqn":
+        return MarginalIQN(mdp, queries, bounds=cfg["bounds"], **kwargs)
     if cfg["kind"] == "arbiter_anchored":
         basis = None
         if cfg.get("random_basis"):

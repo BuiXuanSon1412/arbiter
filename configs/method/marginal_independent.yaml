@@ -1,0 +1,6 @@
+kind: marginal_iqn   # baseline 3: marginal IQN
+bounds: independent
+iterations: 20000
+library_size: 32
+gate_specs: null
+config: {}

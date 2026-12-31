@@ -1,0 +1,5 @@
+kind: joint_mmd   # baseline 2: joint return critic (MMD)
+iterations: 20000
+library_size: 32
+gate_specs: null
+config: {}
