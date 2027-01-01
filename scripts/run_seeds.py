@@ -27,6 +27,7 @@ if __name__ == "__main__":
     parser.add_argument("--seeds", nargs="+", type=int, required=True)
     parser.add_argument("--episodes", type=int, default=10_000)
     parser.add_argument("--results", type=Path, default=RESULTS)
+    parser.add_argument("--splits", type=Path, default=SPLITS)
     parser.add_argument("--train-only", action="store_true", help="skip library and evaluation")
     args = parser.parse_args()
     # Seeds first: an early stop still leaves every method with the same seeds.
@@ -37,16 +38,16 @@ if __name__ == "__main__":
             run = find_run(cfg, args.results)
             if run is None or not (run / "metrics.parquet").exists():
                 say(f"train {method} seed {seed}")
-                run = train(cfg, SPLITS, args.results, resume=run)
+                run = train(cfg, args.splits, args.results, resume=run)
             if args.train_only:
                 say(f"done {run.name}")
                 continue
             if not (run / "library.npz").exists():
                 say(f"library {run.name}")
-                build_library(run, SPLITS, episodes=args.episodes, order=None, zeta=0.05)
+                build_library(run, args.splits, episodes=args.episodes, order=None, zeta=0.05)
             for phase in ("val", "probe"):
                 if not (run / f"eval_{phase}.parquet").exists():
                     say(f"evaluate {phase} {run.name}")
-                    evaluate(run, SPLITS, phase=phase)
+                    evaluate(run, args.splits, phase=phase)
             say(f"done {run.name}")
     say("all done")

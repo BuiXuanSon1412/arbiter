@@ -1,0 +1,8 @@
+name: corr_mdp
+n_tasks: 8
+rho: 0.5
+kappa: 0.5
+horizon: 4
+thresholds: [0.5, 2.5]   # training
+grid: [0.5, 1.5, 2.5]    # certification; 1.5 is never trained on
+simulate: 10000          # episodes: exact evaluation is too large at 8 goals

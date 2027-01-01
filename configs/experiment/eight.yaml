@@ -1,0 +1,19 @@
+# Query splits for the 8-goal test (docs/plan_8_goals.md), approved on 2027-01-01.
+# Changing anything here changes the splits, which needs approval once they are committed.
+splits:
+  directory: splits8
+  seed: 20270101
+  n_tasks: 8
+  deltas: [0.05, 0.1, 0.2]
+  train_thresholds: [0.5, 2.5]
+  held_out_threshold: 1.5     # validation and probe only
+  gain_threshold: 0.0
+  train_placements:           # goals in the rule: how many placements of each training structure
+    1: 8
+    2: 16
+    3: 48
+  val_placements: 6
+  probe_rules:                # goals in the rule: how many random rules
+    4: 12
+    5: 12
+    6: 12

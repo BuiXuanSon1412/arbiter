@@ -39,6 +39,7 @@ from arbiter.envs.finite_mdp import MDPArrays
 from arbiter.envs.parity import parity_bandit
 from arbiter.envs.wrappers import failed
 from arbiter.eval.rollout import BatchPolicy, exact_return_law, stream_rng
+from arbiter.eval.simulate import simulate_return_law
 from arbiter.logic.formula import Query, formula_from_dict
 from arbiter.logic.splits import load_split
 from arbiter.risk.certificate import certify_queries, hoeffding_radius
@@ -191,13 +192,30 @@ def save_checkpoint(path: Path, model: NeuralArbiter, done: int, seconds: float)
     partial.replace(path)
 
 
-def _progress(model: NeuralArbiter, queries: list[Query]) -> dict[str, float]:
-    """Gain-only behaviour on evenly spaced training specifications; draws no random numbers."""
+def return_law(
+    env: Config,
+    model: NeuralArbiter,
+    policy: BatchPolicy,
+    b: Sequence[float],
+    rng: np.random.Generator,
+) -> tuple[np.ndarray, np.ndarray]:
+    """The exact law of the return, or, where `env` says to simulate, its frequencies."""
+    if env.get("simulate"):
+        return simulate_return_law(model.mdp, policy, np.array(b), env["simulate"], rng)
+    return exact_return_law(model.mdp, policy, np.array(b))
+
+
+def _progress(model: NeuralArbiter, queries: list[Query], env: Config) -> dict[str, float]:
+    """Gain-only behaviour on evenly spaced training specifications.
+
+    Draws nothing from the training stream, so recording does not change training.
+    """
     index = np.linspace(0, len(queries) - 1, min(PROGRESS_SPECS, len(queries))).astype(int)
     gain, rows = model.gain, []
+    rng = stream_rng("val", 0, 3)
     for i in index:
         query = queries[i]
-        law = exact_return_law(model.mdp, model.batch_policy(gain, query), np.array(query.b))
+        law = return_law(env, model, model.batch_policy(gain, query), query.b, rng)
         risk = true_risk(law, query)
         error = abs(model.initial_risk(gain, query) - risk)
         rows.append((error, max(risk - query.delta, 0.0), float(law[1] @ (law[0] @ gain))))
@@ -245,7 +263,7 @@ def train(cfg: Config, splits: Path, results: Path, *, resume: Path | None = Non
 
     def record(iteration: int) -> None:
         losses = pd.DataFrame(window).mean().to_dict()
-        history.append({"iteration": iteration} | losses | _progress(model, queries))
+        history.append({"iteration": iteration} | losses | _progress(model, queries, cfg["env"]))
         window.clear()
         pd.DataFrame(history).to_parquet(run / "history.parquet")
 
@@ -280,7 +298,7 @@ def train(cfg: Config, splits: Path, results: Path, *, resume: Path | None = Non
     rows = []
     for i, omega in zip(picked, omegas, strict=True):
         query = queries[i]
-        law = exact_return_law(model.mdp, model.batch_policy(omega, query), np.array(query.b))
+        law = return_law(cfg["env"], model, model.batch_policy(omega, query), query.b, rng)
         exact, estimate = true_risk(law, query), model.initial_risk(omega, query)
         rows.append(
             {
