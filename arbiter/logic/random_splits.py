@@ -14,12 +14,13 @@ from pathlib import Path
 import numpy as np
 
 from arbiter.logic.canonical import canonical_key
-from arbiter.logic.formula import And, Atom, Formula, Or, formula_to_dict
+from arbiter.logic.formula import And, Atom, Formula, Or, formula_from_dict, formula_to_dict
 from arbiter.logic.splits import (
     TRAIN_STRUCTURES,
     VAL_STRUCTURES,
     _placements,
     _thresholds,
+    load_split,
     monotone_structures,
     write_split,
 )
@@ -91,4 +92,39 @@ def build_random_splits(directory: Path, config: Mapping) -> dict[str, str]:
         "val": _entries(val, (False, True), config, rng),
         "probe": _entries(probe, (False, True), config, rng),
     }
+    return {name: write_split(directory, name, entries) for name, entries in splits.items()}
+
+
+def build_fresh_probe(directory: Path, config: Mapping, old: Path) -> dict[str, str]:
+    """Training and validation copied from `old`, with a probe of rules that `old` never uses.
+
+    Returns the SHA-256 digests. Two rules count as the same if they differ only in which goals
+    they name.
+    """
+    directory, n = Path(directory), config["n_tasks"]
+    directory.mkdir(parents=True, exist_ok=True)
+    kept = {
+        name: load_split(old, name, phase="train" if name == "train" else "val")
+        for name in ("train", "val")
+    }
+    used = {
+        canonical_key(formula_from_dict(q["formula"]))
+        for entries in (*kept.values(), load_split(old, "probe", phase="val"))
+        for entry in entries
+        for q in entry["queries"]
+    }
+    rng, probe = np.random.default_rng(config["seed"]), []
+    for k, count in config["probe_rules"].items():
+        if k <= LISTABLE:
+            left = sum(canonical_key(F) not in used for F in _listed(k))
+            if count > left:
+                raise ValueError(f"only {left} fresh rules on {k} goals are left, not {count}")
+        found: dict[str, Formula] = {}
+        while len(found) < count:
+            F = random_structure(k, rng)
+            if canonical_key(F) not in used:
+                found.setdefault(canonical_key(F), F)
+        for F in found.values():
+            probe += _placements(F, n, 1, rng)
+    splits = kept | {"probe": _entries(probe, (False, True), config, rng)}
     return {name: write_split(directory, name, entries) for name, entries in splits.items()}

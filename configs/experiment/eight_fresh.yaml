@@ -1,0 +1,15 @@
+# Fresh probe rules for the repeat of the 8-goal test (docs/plan_8_goals_repeat.md), approved on
+# 2027-01-02. Training and validation are copied unchanged from splits8/.
+# Changing anything here changes the splits, which needs approval once they are committed.
+splits:
+  directory: splits8_fresh
+  seed: 20270102
+  n_tasks: 8
+  deltas: [0.05, 0.1, 0.2]
+  train_thresholds: [0.5, 2.5]
+  held_out_threshold: 1.5
+  gain_threshold: 0.0
+  probe_rules:                # goals in the rule: how many random rules not in splits8/
+    4: 8                      # all that are left: 12 of the 20 possible ones were used before
+    5: 12
+    6: 16

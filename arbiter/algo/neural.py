@@ -18,6 +18,7 @@ from arbiter.envs.wrappers import failed
 from arbiter.eval.rollout import BatchPolicy, stream_rng
 from arbiter.logic.formula import Formula, Query
 from arbiter.logic.mobius import mobius
+from arbiter.logic.rewrite import widen
 from arbiter.models.actor import Actor, Multiplier
 from arbiter.models.moment_critic import MomentCritic
 from arbiter.models.spec_encoder import SpecEncoder
@@ -45,6 +46,9 @@ class NeuralConfig:
     final_rate_fraction: float = 0.1  # linear decay of critic and actor rates
     rule_loss: float = 0.0  # weight of the extra loss on the decoded risk of the batch's formula
     gain_fraction: float = 0.5  # share of gain-only preferences, the rest Dirichlet(1)
+    rule_pool: str = "sum"  # how the rule encoder combines parts: "sum" or "mean"
+    rule_norm: bool = False  # normalize the encoder's summaries to one size
+    rule_rewrites: int = 0  # train on equivalent rules with up to this many redundant parts
     device: str = "cpu"  # networks and batches; simulation and replay stay in NumPy
 
 
@@ -115,7 +119,7 @@ class NeuralArbiter:
         self.stats: dict[str, float] = {}  # of the last update, for the run record
 
         inputs = self.n_states + self.d + 1 + self.d + cfg.embed + 1
-        self.encoder = SpecEncoder(self.d, cfg.embed)
+        self.encoder = SpecEncoder(self.d, cfg.embed, cfg.rule_pool, cfg.rule_norm)
         self.moments = self._make_critic(inputs)  # the risk critic's network
         self.utility = UtilityCritic(inputs, self.n_actions, self.d, cfg.hidden)
         self.actor = Actor(inputs, self.n_actions, cfg.hidden)
@@ -207,11 +211,16 @@ class NeuralArbiter:
         b[:, self.tasks] = self.rng.choice(self.thresholds, size=(n, len(self.tasks)))
         return omega, b, self.rng.choice(self.deltas, size=n)
 
+    def _written(self, F: Formula) -> Formula:
+        """How the encoder is shown F in training: as it is, or an equivalent wider rule."""
+        most = self.config.rule_rewrites
+        return widen(F, self.rng, most) if most else F
+
     # ----- acting -----
 
     def _collect(self) -> None:
         mdp, n = self.mdp, self.config.episodes_per_iteration
-        F = self.formulas[self.rng.integers(len(self.formulas))]
+        F = self._written(self.formulas[self.rng.integers(len(self.formulas))])
         omega, b, delta = self._draw_specs(n)
         s = self.rng.choice(self.n_states, size=n, p=mdp.initial)
         prefix, alive = np.zeros((n, self.d)), np.arange(n)
@@ -249,6 +258,7 @@ class NeuralArbiter:
         decoded = 0.0
         for _ in range(cfg.formulas_per_batch):
             F = self.formulas[self.rng.integers(len(self.formulas))]
+            shown = self._written(F)
             index = self.rng.integers(self.replay.size, size=size)
             s, t, a, s2 = self.replay.ints[index].T
             done = self.replay.done[index]
@@ -259,13 +269,13 @@ class NeuralArbiter:
             rows = torch.arange(size, device=cfg.device)
             actions = torch.as_tensor(a, device=cfg.device)
 
-            x = self._features(s, slack, t, omega, self.encoder(F, self._tensor(slack)), delta)
+            x = self._features(s, slack, t, omega, self.encoder(shown, self._tensor(slack)), delta)
             predicted = self._predict(x, rows, actions)
             q = self.utility(x)[rows, actions]
 
             with torch.no_grad():
                 encoder2, _, utility2 = self._target
-                embedding2 = encoder2(F, self._tensor(slack2))
+                embedding2 = encoder2(shown, self._tensor(slack2))
                 x2 = self._features(s2, slack2, t + 1, omega, embedding2, delta)
                 pi2 = self._next_probs(F, s2, slack2, t + 1, omega, delta, x2)
                 q2 = torch.einsum("ba,bad->bd", pi2, utility2(x2))
@@ -277,7 +287,7 @@ class NeuralArbiter:
             if term is not None:
                 critic_loss = critic_loss + cfg.rule_loss * term
                 decoded += float(term.detach())
-            parts.append((F, x.detach(), slack, t, omega, b, delta))
+            parts.append((F, shown, x.detach(), slack, t, omega, b, delta))
 
         self.stats["critic_loss"] = float(critic_loss.detach()) / cfg.formulas_per_batch
         if cfg.rule_loss:
@@ -298,10 +308,10 @@ class NeuralArbiter:
     def _update_actor_and_multiplier(self, parts) -> None:
         actor_loss, multiplier_loss = 0.0, 0.0
         entropy, multiplier = 0.0, 0.0
-        for F, x, slack, t, omega, b, delta in parts:
+        for F, shown, x, slack, t, omega, b, delta in parts:
             size = len(delta)
             with torch.no_grad():
-                embedding0 = self.encoder(F, self._tensor(b))
+                embedding0 = self.encoder(shown, self._tensor(b))
                 context = torch.cat(
                     [self._tensor(omega), embedding0, self._tensor(delta)[:, None]], dim=1
                 )
